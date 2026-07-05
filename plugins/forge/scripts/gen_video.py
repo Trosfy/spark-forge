@@ -32,7 +32,7 @@ def main():
     ap.add_argument("--length", type=int, default=None, help="frame count (default: profile)")
     ap.add_argument("--fps", type=int, default=None)
     ap.add_argument("--negative", default=None, help="override the profile's negative prompt")
-    ap.add_argument("--prefix", default="forge/video")
+    ap.add_argument("--prefix", default="forge/video/video")
     ap.add_argument("--list-models", action="store_true", help="list available video models + quants and exit")
     ap.add_argument("--print-graph", action="store_true", help="build and print the graph JSON; do not run ComfyUI")
     ap.add_argument("--no-wait", action="store_true")
@@ -42,14 +42,20 @@ def main():
     if args.list_models:
         list_models()
         return
-    if args.prompt is None or args.seed is None or args.start_image is None:
-        ap.error("--prompt, --seed and --start-image are required")
+    if args.prompt is None or args.seed is None:
+        ap.error("--prompt and --seed are required")
 
     cfg = forge_config.load()
     profile = model_registry.load_profile(args.model or cfg["FORGE_VIDEO_MODEL"])
     mod = model_registry.modality_of(profile)
     if mod != "video":
         raise SystemExit(f"'{args.model}' is a {mod} model — use gen_{mod}.py")
+    # start-image requirement is FAMILY-specific: wan_video (i2v-14b) hard-wires a LoadImage
+    # node into its graph, while wan_ti2v and hunyuan_video build text-to-video graphs when
+    # start_image is omitted (their graphs add the LoadImage branch conditionally). The old
+    # unconditional CLI check here blocked text-only runs of a supported capability.
+    if profile.get("family") == "wan_video" and args.start_image is None:
+        ap.error("--start-image is required for this model (family wan_video is image-to-video only)")
     quant = args.quant or cfg["FORGE_QUANT"] or None
 
     comfyui = comfy.Comfy(cfg)

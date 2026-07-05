@@ -47,8 +47,8 @@ def main():
     shutil.copyfile(image, staged)
 
     container_in = f"{cfg['FORGE_COMFY_INPUT']}/forge_{name}.png"
-    container_out = f"{cfg['FORGE_COMFY_OUTPUT']}/forge/{name}.glb"
-    host_out = os.path.join(output_dir, "forge", f"{name}.glb")
+    container_out = f"{cfg['FORGE_COMFY_OUTPUT']}/forge/model/{name}.glb"
+    host_out = os.path.join(output_dir, "forge", "model", f"{name}.glb")
 
     # Vendor our copy of the script in, so generation does not depend on any
     # ad-hoc copy living in the container's ephemeral writable layer.
@@ -69,7 +69,7 @@ def main():
     print("glb:", host_out)
 
     if args.decimate > 0:
-        low = os.path.join(output_dir, "forge", f"{name}_lp{args.decimate}.glb")
+        low = os.path.join(output_dir, "forge", "model", f"{name}_lp{args.decimate}.glb")
         subprocess.run(["blender", "-b", "--python", os.path.join(here, "decimate.py"),
                         "--", "--glb", host_out, "--out", low, "--faces", str(args.decimate)],
                        check=True)

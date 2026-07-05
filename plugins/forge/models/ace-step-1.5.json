@@ -12,6 +12,9 @@
   "keyscale": "C major",
   "default_quant": "turbo-aio",
   "quants": {
-    "turbo-aio": { "checkpoint": "ace_step_1.5_turbo_aio.safetensors" }
-  }
+    "turbo-aio": {
+      "checkpoint": "ace_step_1.5_turbo_aio.safetensors"
+    }
+  },
+  "resident_gb": 12
 }
