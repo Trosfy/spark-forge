@@ -19,5 +19,5 @@
       "unet": "hunyuanvideo1.5_720p_i2v_fp16.safetensors"
     }
   },
-  "resident_gb": 28
+  "resident_gb": 31
 }

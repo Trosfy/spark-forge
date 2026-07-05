@@ -13,8 +13,9 @@
   "default_quant": "fp8",
   "quants": {
     "fp8": {
-      "unet": "qwen_image_fp8_e4m3fn.safetensors"
+      "unet": "qwen_image_fp8_e4m3fn.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
     }
   },
-  "resident_gb": 38
+  "resident_gb": 52
 }

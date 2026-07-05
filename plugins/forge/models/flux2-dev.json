@@ -15,7 +15,7 @@
     "fp8": {
       "unet": "flux2_dev_fp8mixed.safetensors",
       "clip": "mistral_3_small_flux2_bf16.safetensors",
-      "resident_gb": 68
+      "resident_gb": 72
     }
   },
   "resident_gb": 49
