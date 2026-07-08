@@ -10,11 +10,10 @@
   "sampler": "euler",
   "scheduler": "simple",
   "negative": "",
-  "default_quant": "fp8",
+  "default_quant": "nvfp4",
   "quants": {
-    "fp8": {
-      "unet": "qwen_image_fp8_e4m3fn.safetensors",
-      "weight_dtype": "fp8_e4m3fn"
+    "nvfp4": {
+      "unet": "qwen_image_nvfp4.safetensors"
     }
   },
   "resident_gb": 52

@@ -9,6 +9,7 @@ import acestep_graph
 import flux2_graph
 import flux2klein_graph
 import hunyuan_graph
+import krea2_graph
 import qwen_image_graph
 import wan5b_graph
 import wan_graph
@@ -21,6 +22,7 @@ FAMILIES = {
     "flux2": flux2_graph.build,
     "flux2_klein": flux2klein_graph.build,
     "z_image": zimage_graph.build,
+    "krea2": krea2_graph.build,
     "qwen_image": qwen_image_graph.build,
     "ace_step": acestep_graph.build,
     "wan_video": wan_graph.build,
