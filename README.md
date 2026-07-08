@@ -15,7 +15,7 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 | Path | What |
 |---|---|
-| `plugins/forge/` | The `forge` plugin: skills `forge:image` and `forge:model`, plus the scripts they run |
+| `plugins/forge/` | The `forge` plugin: skills `forge:image` and `forge:mesh`, plus the scripts they run |
 | `infra/` | Terraform (and a no-Terraform fallback) for a private S3 artifact bucket |
 | `setup/` | Spark provisioning — model manifest + Hunyuan3D setup (the delta on top of NVIDIA's base) |
 | `config.example` | Copy to `~/.config/forge/config` |
@@ -24,14 +24,14 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 **`forge`** — use the stack:
 - **`/forge:image`** — text-to-image with FLUX.2, FLUX.2 Klein, or Z-Image Turbo via ComfyUI.
-- **`/forge:model`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
+- **`/forge:mesh`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
 - **`/forge:audio`** — text-to-music with ACE-Step 1.5 (tags + lyrics → an MP3 track).
 - **`/forge:video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
 - **`/forge:publish`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
 
 **`setup`** — provision the stack:
 - **`/setup:cdn`** — provision the S3 + CloudFront download infra (Terraform) and wire the config; plans first, applies on confirmation.
-- **`/setup:hunyuan`** — install Hunyuan3D-2.1 (image-to-3D) into the ComfyUI container for `/forge:model`.
+- **`/setup:hunyuan`** — install Hunyuan3D-2.1 (image-to-3D) into the ComfyUI container for `/forge:mesh`.
 
 ## Models & quantizations
 
@@ -67,7 +67,7 @@ documents only the generation-stack delta in [`setup/`](setup/README.md).
 
 ```
 /plugin marketplace add Trosfy/spark-forge
-/plugin install forge@spark-forge    # use:       image / model / publish
+/plugin install forge@spark-forge    # use:       image / mesh / publish
 /plugin install setup@spark-forge    # provision: cdn (optional)
 ```
 
@@ -94,7 +94,7 @@ In Claude Code:
 
 ```
 /forge:image      # "generate an image of a brass astrolabe on dark velvet, seed 1234"
-/forge:model      # "turn that image into a 3D model"
+/forge:mesh      # "turn that image into a 3D model"
 ```
 
 Or call the scripts directly:
