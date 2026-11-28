@@ -6,7 +6,7 @@ _DEFAULTS = {
     "FORGE_COMFY_CONTAINER": "comfyui",
     "FORGE_COMFY_INPUT": "/opt/ComfyUI/input",
     "FORGE_COMFY_OUTPUT": "/opt/ComfyUI/output",
-    "FORGE_MODEL": "flux2-dev",
+    "FORGE_MODEL": "flux3-klein",
     "FORGE_AUDIO_MODEL": "ace-step-1.5",
     "FORGE_VIDEO_MODEL": "wan2.2-i2v-14b",
     "FORGE_QUANT": "",
