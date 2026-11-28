@@ -20,12 +20,19 @@ jobs:
         run: |
           jq empty .claude-plugin/marketplace.json
           jq empty plugins/forge/.claude-plugin/plugin.json
+          jq empty plugins/forge/forge/licences.json
 
       - name: python compile
         run: python3 -m py_compile plugins/forge/scripts/*.py
 
+      - name: python compile forge package
+        run: python3 -m py_compile plugins/forge/forge/*.py plugins/forge/bin/forge plugins/forge/tests/*.py
+
       - name: build model graphs
         run: python3 plugins/forge/tests/test_graphs.py
+
+      - name: forge package tests
+        run: python3 -m unittest discover -s plugins/forge/tests -p "test_forge_*.py" -v
 
       - name: terraform fmt
         uses: hashicorp/setup-terraform@v3
