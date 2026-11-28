@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--bpm", type=int, default=None, help="tempo (default: profile)")
     ap.add_argument("--model", default=None, help="audio profile from models/ (default: FORGE_AUDIO_MODEL)")
     ap.add_argument("--quant", default=None, help="quantization name (default: FORGE_QUANT or the profile default)")
-    ap.add_argument("--prefix", default="forge/audio")
+    ap.add_argument("--prefix", default="forge/audio/audio")
     ap.add_argument("--list-models", action="store_true", help="list available audio models + quants and exit")
     ap.add_argument("--print-graph", action="store_true", help="build and print the graph JSON; do not run ComfyUI")
     ap.add_argument("--no-wait", action="store_true")

@@ -1,0 +1,18 @@
+{
+  "family": "krea2",
+  "clip": "qwen3vl_4b_fp8_scaled.safetensors",
+  "vae": "qwen_image_vae.safetensors",
+  "width": 1280,
+  "height": 720,
+  "steps": 8,
+  "cfg": 1.0,
+  "sampler": "er_sde",
+  "scheduler": "simple",
+  "default_quant": "nvfp4",
+  "quants": {
+    "nvfp4": {
+      "unet": "krea2_turbo_nvfp4.safetensors"
+    }
+  },
+  "resident_gb": 22
+}

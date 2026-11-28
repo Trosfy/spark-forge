@@ -26,5 +26,5 @@ automatically by what's configured:
 ## Notes
 - Signed URLs expire after `FORGE_CDN_TTL` (default 1h); set up signing with
   `/forge:setup-cdn --signed`.
-- Typical flow: `/forge:image` or `/forge:model` → `/forge:publish` the result.
+- Typical flow: `/forge:image` or `/forge:mesh` → `/forge:publish` the result.
 - Directories upload recursively; `--url` is for single files.

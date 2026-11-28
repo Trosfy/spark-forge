@@ -1,5 +1,5 @@
 ---
-name: model
+name: mesh
 description: Turn an image into a 3D model (GLB mesh) locally on the DGX Spark using Hunyuan3D-2.1 via the ComfyUI container. Use whenever the user wants to create, generate, or reconstruct a 3D model, mesh, or .glb from a picture — e.g. "image to 3D", "make a 3D model of this", "generate a mesh", "photo to 3D", "turn this into a glb". Optionally decimates to a low-poly target. Runs on local weights, no cloud.
 ---
 
@@ -30,4 +30,4 @@ Prints `glb: <host-path>` (and `glb_decimated:` when decimating). When the user 
 off the box, use **`/forge:publish`** on the GLB — don't publish automatically.
 
 ## Typical flow
-`forge:image` → choose a result → `forge:model --image <that file>`.
+`forge:image` → choose a result → `forge:mesh --image <that file>`.

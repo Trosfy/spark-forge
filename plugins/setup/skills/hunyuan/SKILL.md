@@ -1,13 +1,13 @@
 ---
 name: hunyuan
-description: Provision Hunyuan3D-2.1 (image-to-3D) inside the ComfyUI container so /forge:model works — clones the repo and installs the Python deps; the ~7GB shape weights auto-download on first use. Use when the user wants to set up, install, or enable image-to-3D / Hunyuan3D / the 3D model generator, or needs to re-provision after rebuilding the ComfyUI container.
+description: Provision Hunyuan3D-2.1 (image-to-3D) inside the ComfyUI container so /forge:mesh works — clones the repo and installs the Python deps; the ~7GB shape weights auto-download on first use. Use when the user wants to set up, install, or enable image-to-3D / Hunyuan3D / the 3D model generator, or needs to re-provision after rebuilding the ComfyUI container.
 ---
 
 # setup:hunyuan — provision Hunyuan3D-2.1 (image-to-3D)
 
-`/forge:model` runs Hunyuan3D-2.1 inside the ComfyUI container. This installs it there
+`/forge:mesh` runs Hunyuan3D-2.1 inside the ComfyUI container. This installs it there
 (clone + Python deps). The ~7 GB shape weights download from Hugging Face on the first
-`/forge:model` run.
+`/forge:mesh` run.
 
 ## Run
 

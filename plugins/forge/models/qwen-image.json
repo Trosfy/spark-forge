@@ -1,0 +1,20 @@
+{
+  "family": "qwen_image",
+  "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+  "vae": "qwen_image_vae.safetensors",
+  "width": 1328,
+  "height": 1328,
+  "steps": 20,
+  "cfg": 2.5,
+  "shift": 3.1,
+  "sampler": "euler",
+  "scheduler": "simple",
+  "negative": "",
+  "default_quant": "nvfp4",
+  "quants": {
+    "nvfp4": {
+      "unet": "qwen_image_nvfp4.safetensors"
+    }
+  },
+  "resident_gb": 52
+}

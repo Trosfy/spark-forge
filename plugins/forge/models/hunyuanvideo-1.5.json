@@ -15,6 +15,9 @@
   "negative": "",
   "default_quant": "fp16",
   "quants": {
-    "fp16": { "unet": "hunyuanvideo1.5_720p_i2v_fp16.safetensors" }
-  }
+    "fp16": {
+      "unet": "hunyuanvideo1.5_720p_i2v_fp16.safetensors"
+    }
+  },
+  "resident_gb": 31
 }

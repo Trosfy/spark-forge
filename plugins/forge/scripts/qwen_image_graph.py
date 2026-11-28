@@ -5,7 +5,7 @@
 
 def build(prompt, seed, prefix, params):
     return {
-        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": params["unet"], "weight_dtype": "default"}},
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": params["unet"], "weight_dtype": params.get("weight_dtype", "default")}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": params["clip"], "type": "qwen_image", "device": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": params["vae"]}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},

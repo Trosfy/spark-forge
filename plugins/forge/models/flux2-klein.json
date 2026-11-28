@@ -9,6 +9,9 @@
   "sampler": "euler",
   "default_quant": "nvfp4",
   "quants": {
-    "nvfp4": { "unet": "flux2-klein-4b-nvfp4.safetensors" }
-  }
+    "nvfp4": {
+      "unet": "flux2-klein-4b-nvfp4.safetensors"
+    }
+  },
+  "resident_gb": 15
 }
