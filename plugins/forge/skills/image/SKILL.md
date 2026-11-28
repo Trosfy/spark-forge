@@ -1,11 +1,13 @@
 ---
 name: image
-description: Generate images locally on the DGX Spark with FLUX.2 via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine — e.g. "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
+description: Generate images locally on the DGX Spark with FLUX 3 Image Klein (FLUX.2 selectable) via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine — e.g. "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
 ---
 
-# Image generation — FLUX.2 via ComfyUI
+# Image generation — FLUX 3 Image Klein via ComfyUI
 
-Generate images on the local ComfyUI instance with FLUX.2.
+Generate images on the local ComfyUI instance. The default model is FLUX 3 Image Klein
+(`flux3-klein`); FLUX.2 (`flux2-dev`, `flux2-klein`) and the other profiles stay selectable
+with `--model`.
 
 ## 1. Preflight
 Run before generating so a stale CUDA context or low memory doesn't waste a run:
@@ -27,12 +29,17 @@ restart the container: `docker restart "$FORGE_COMFY_CONTAINER"` (default `comfy
   Each profile carries its weights + default params; the flags above override them.
   Add more profiles to `models/` (a same-graph variant is data; a new architecture
   needs a family in `model_registry.py`).
-- FLUX.2 is guidance-distilled — **no negative prompt**; phrase exclusions positively.
-- `--ref <image>` conditions FLUX.2 on a **reference image** (repeatable for
-  multi-reference). The file is copied into ComfyUI's input dir, VAE-encoded, and
-  spliced into the prompt conditioning via `ReferenceLatent` — FLUX.2's native
-  mechanism for locking a subject's look/identity or a palette. FLUX.2 family, or
-  `flux3-klein` with exactly one `--ref` (image-edit; the reference is scaled to 1 MP).
+- `flux3-klein` receives the prompt as written, so write a complete scene caption:
+  subject, setting, light, style, composition.
+- FLUX.2 is guidance-distilled and `flux3-klein` runs at a fixed cfg: neither takes a
+  **negative prompt**; phrase exclusions positively.
+- `--guidance` is read only by the FLUX.2 profiles (`flux2-dev`, `flux2-klein`), and
+  `--lora <file>` only by `flux2-dev`; the other profiles, `flux3-klein` included, ignore both.
+- `--ref <image>` conditions the model on a **reference image**. The file is copied into
+  ComfyUI's input dir and VAE-encoded. `flux2-dev` takes several (repeatable), spliced
+  into the conditioning via `ReferenceLatent` — FLUX.2's native mechanism for locking a
+  subject's look/identity or a palette. `flux3-klein` takes exactly one (image-edit via
+  `ReferenceMultiLatent`; the reference is scaled to 1 MP). Other profiles ignore it.
 - The seed is explicit and required; reuse it to reproduce, vary it to explore.
 
 Each result is printed as `output: <path>`.

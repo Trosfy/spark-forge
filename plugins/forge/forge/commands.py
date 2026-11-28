@@ -55,7 +55,7 @@ def run_image(context: CommandContext, parsed_arguments: argparse.Namespace) -> 
 
     reference_paths = tuple(Path(raw_path) for raw_path in parsed_arguments.reference or ())
     if reference_paths:
-        models.require_reference_support(model)
+        models.require_reference_support(model, len(reference_paths))
         reference_images.require_usable_reference_images(reference_paths)
     submitted = context.backend.submit(
         ImageJobRequest(

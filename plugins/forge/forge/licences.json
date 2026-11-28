@@ -26,6 +26,15 @@
     "verified": false,
     "verified_on": null
   },
+  "flux3-klein": {
+    "weights_licence": "FLUX Kommunity License v1.0",
+    "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein/blob/main/LICENSE.md",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "Section 2.a allows commercial use of Outputs only to a Qualifying User, meaning you together with your affiliates have gross annualized revenue under US$5,000,000 (section 1.e); a Qualifying User may run the model in a production environment solely to generate such Outputs. Any other use is limited to Non-Commercial Purposes (sections 2.a, 2.b). Outputs are not Derivatives (section 1.a). Under section 2.e a Qualifying User must keep content filters against unlawful, unsafe or infringing content, or have Output reviewed for unlawful or infringing content before any public or non-public distribution, display, transmission or dissemination. Recorded as not commercial because this tool cannot check the Qualifying User condition. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
+  },
   "hunyuanvideo-1.5": {
     "weights_licence": "Not recorded; see the upstream model card",
     "source": "https://huggingface.co/tencent/HunyuanVideo-1.5",

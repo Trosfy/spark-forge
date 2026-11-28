@@ -17,7 +17,7 @@ FORGE_COMFY_INPUT=/opt/ComfyUI/input
 FORGE_COMFY_OUTPUT=/opt/ComfyUI/output
 
 # --- Default model profile (models/<name>.json carries the weights + default params) ---
-FORGE_MODEL=flux2-dev
+FORGE_MODEL=flux3-klein
 
 # --- Hunyuan3D-2.1 (paths inside the ComfyUI container) ---
 FORGE_HUNYUAN_REPO=/root/work/Hunyuan3D-2.1
