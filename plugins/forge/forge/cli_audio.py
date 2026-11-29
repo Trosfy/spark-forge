@@ -5,18 +5,18 @@ import argparse
 from typing import Any
 
 from forge import audio_requests, licences
-from forge.cli import _add_command, _non_empty_text, _positive_number, _seed
+from forge.cli_arguments import add_command, non_empty_text, positive_number, seed
 from forge.commands import CommandContext
 
 
 def register(command_parsers: Any) -> None:
-    audio_parser = _add_command(command_parsers, "audio", "audio", run_audio)
-    audio_parser.add_argument("--prompt", required=True, type=_non_empty_text, help="style, genre, mood or sound")
-    audio_parser.add_argument("--seed", required=True, type=_seed)
+    audio_parser = add_command(command_parsers, "audio", "audio", run_audio)
+    audio_parser.add_argument("--prompt", required=True, type=non_empty_text, help="style, genre, mood or sound")
+    audio_parser.add_argument("--seed", required=True, type=seed)
     audio_parser.add_argument("--model", required=True, help="audio model profile name")
     audio_parser.add_argument("--quant", help="quantization name (default: the profile default)")
     audio_parser.add_argument("--lyrics", help="lyrics text; models without a lyrics slot refuse it")
-    audio_parser.add_argument("--duration", type=_positive_number, help="length in seconds; the model lists its own")
+    audio_parser.add_argument("--duration", type=positive_number, help="length in seconds; the model lists its own")
     audio_parser.add_argument(
         "--commercial-safe",
         action="store_true",

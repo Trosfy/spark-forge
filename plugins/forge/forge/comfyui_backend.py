@@ -139,7 +139,9 @@ class ComfyUiBackend(Backend):
     def mode_status(self) -> ModeResult:
         return ModeResult.unsupported()
 
-    def mode_set(self, switch: ModeSwitch) -> ModeResult:
+    def mode_set(
+        self, switch: ModeSwitch, pair: str | None = None, allow_candidate: bool = False
+    ) -> ModeResult:
         return ModeResult.unsupported()
 
     def _find_artifact(self, job_id: str, artifact_id: str) -> ArtifactRef:
