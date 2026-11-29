@@ -47,6 +47,7 @@ class FakeBackend(Backend):
         self.submitted_requests: list[ImageJobRequest] = []
         self.failures: dict[str, Exception] = {}
         self.mode_set_calls: list[tuple[ModeSwitch, str | None, bool]] = []
+        self.stored_for_later = False  # a backend that stores a submit and runs it later answers it as queued
         self.status = JobStatus(
             job_id=FAKE_JOB_ID,
             state=JobState.SUCCEEDED,
@@ -69,6 +70,8 @@ class FakeBackend(Backend):
     def submit(self, request: ImageJobRequest) -> SubmittedJob:
         self._raise_scripted_failure("submit")
         self.submitted_requests.append(request)
+        if self.stored_for_later:
+            return SubmittedJob(job_id=FAKE_JOB_ID, state=JobState.ACCEPTED, phase="queued", pair=f"{request.model}/{request.quant}")
         return SubmittedJob(job_id=FAKE_JOB_ID, state=JobState.ACCEPTED)
 
     def job_status(self, job_id: str) -> JobStatus:

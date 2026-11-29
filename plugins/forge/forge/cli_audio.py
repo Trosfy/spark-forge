@@ -6,7 +6,7 @@ from typing import Any
 
 from forge import audio_requests, licences
 from forge.cli_arguments import add_command, non_empty_text, positive_number, seed
-from forge.commands import CommandContext
+from forge.commands import CommandContext, stored_job_fields
 
 
 def register(command_parsers: Any) -> None:
@@ -46,6 +46,7 @@ def run_audio(context: CommandContext, parsed_arguments: argparse.Namespace) -> 
     return {
         "job_id": submitted.job_id,
         "state": submitted.state,
+        **stored_job_fields(submitted),
         "model": model.name,
         "quant": model.quant,
         "seed": parsed_arguments.seed,

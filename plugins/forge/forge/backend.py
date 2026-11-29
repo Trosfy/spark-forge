@@ -96,6 +96,8 @@ class AudioJobRequest:
 class SubmittedJob:
     job_id: str
     state: JobState
+    phase: str | None = None  # where a backend that stores a job first shows it, for example "queued"
+    pair: str | None = None  # "<model>/<quant>" while the job waits
 
 
 @dataclass(frozen=True)

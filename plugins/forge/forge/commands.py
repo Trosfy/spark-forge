@@ -18,6 +18,7 @@ from forge.backend import (
     ModeOutcome,
     ModeResult,
     ModeSwitch,
+    SubmittedJob,
 )
 from forge.errors import ErrorCode, ForgeError
 from forge.script_modules import model_registry
@@ -87,11 +88,17 @@ def run_image(context: CommandContext, parsed_arguments: argparse.Namespace) -> 
     return {
         "job_id": submitted.job_id,
         "state": submitted.state,
+        **stored_job_fields(submitted),
         "model": model.name,
         "quant": model.quant,
         "seed": parsed_arguments.seed,
         "licence": licences.licence_result(record, non_commercial_opt_in=parsed_arguments.allow_non_commercial),
     }
+
+
+def stored_job_fields(submitted: SubmittedJob) -> dict[str, Any]:
+    """The phase and pair of a job that a backend stored to run later; nothing for a backend that names none."""
+    return {} if submitted.phase is None else {"phase": submitted.phase, "pair": submitted.pair}
 
 
 def run_job_status(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
