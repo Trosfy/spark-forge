@@ -13,7 +13,7 @@ host `input/` and `output/` dirs bind-mounted. Download the weights listed in
 
 Verify with `plugins/forge/scripts/env_check.sh` — it should report ComfyUI reachable.
 
-## 2. Hunyuan3D-2.1 (for `forge:mesh`)
+## 2. Hunyuan3D-2.1 (for `forge:image-to-mesh`)
 
 The shape pipeline runs inside the ComfyUI container. Provision it once:
 
