@@ -24,9 +24,9 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 ## Skills
 
 **`forge`** — use the stack:
-- **`/forge:generate-image`** — text-to-image with FLUX.2, FLUX.2 Klein, or Z-Image Turbo via ComfyUI.
+- **`/forge:generate-image`** — text-to-image with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2, through the `forge image` command or ComfyUI.
 - **`/forge:image-to-mesh`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
-- **`/forge:generate-audio`** — text-to-music with ACE-Step 1.5 (tags + lyrics → an MP3 track).
+- **`/forge:generate-audio`** — music and sound effects with ACE-Step 1.5, MiniMax Music 3 or Stable Audio 3 (prompt + lyrics → an audio file).
 - **`/forge:generate-video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
 - **`/forge:publish-file`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
 
