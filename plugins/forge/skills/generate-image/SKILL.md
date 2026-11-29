@@ -1,60 +1,49 @@
 ---
 name: generate-image
-description: Generate images locally on the DGX Spark with FLUX 3 Image Klein (FLUX.2 selectable) via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine — e.g. "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
+description: Generate images locally on the DGX Spark with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2 via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine — e.g. "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
 ---
 
-# Image generation — FLUX 3 Image Klein via ComfyUI
+# Image generation with the forge client
 
-Generate images on the local ComfyUI instance. The default model is FLUX 3 Image Klein
-(`flux3-klein`); FLUX.2 (`flux2-dev`, `flux2-klein`) and the other profiles stay selectable
-with `--model`.
+Generate images with the `forge image` command. Every command prints one JSON object. The default model is `flux3-klein`. `forge capabilities` lists every model, its quants and its licence state.
 
-## 1. Preflight
-Run before generating so a stale CUDA context or low memory doesn't waste a run:
+## 1. Licence
+The weights of `flux3-klein` are not cleared for commercial use. Pass `--allow-non-commercial` when you use it, and only for non-commercial work. Without the flag the command fails with `non_commercial_opt_in_required`. Pass `--commercial-safe` to refuse any model that is not cleared. It fails with `commercial_use_refused`.
 
-    "${CLAUDE_PLUGIN_ROOT}/scripts/env_check.sh"
+Read the `licence` object in the result. It holds `weights_licence`, `source`, `weights_commercial_use`, `outputs_commercial_use`, `outputs_note`, `verified`, `verified_on` and `non_commercial_opt_in`. The tool cannot check the conditions in `outputs_note`. `verified` false means that nobody has compared the record with the upstream text.
 
-If ComfyUI is unreachable or GPU ops fail with `cudaErrorDevicesUnavailable`,
-restart the container: `docker restart "$FORGE_COMFY_CONTAINER"` (default `comfyui`).
+## 2. Submit
 
-## 2. Generate
+    "${CLAUDE_PLUGIN_ROOT}/bin/forge" image --prompt "<scene>" --seed <int> \
+      [--model <name>] [--quant <name>] [--width <n> --height <n>] [--steps <n>] [--ref <image>] [--allow-non-commercial]
 
-    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gen_image.py" \
-      --prompt "<prompt>" --seed <int> \
-      [--model flux3-klein] [--width …] [--height …] [--steps …] [--guidance …] \
-      [--ref <image> …] [--prefix forge/image]
+The seed is required. The result holds `job_id`, `state`, `model`, `quant`, `seed` and `licence`. Write the whole scene into the prompt. Options for each model are in `references/image-options.md`.
 
-- `--model` selects a profile from `models/` (default `FORGE_MODEL` = `flux3-klein`,
-  FLUX 3 Image Klein: text-to-image, or image-edit with one `--ref`).
-  Each profile carries its weights + default params; the flags above override them.
-  Add more profiles to `models/` (a same-graph variant is data; a new architecture
-  needs a family in `model_registry.py`).
-- `flux3-klein` receives the prompt as written, so write a complete scene caption:
-  subject, setting, light, style, composition.
-- FLUX.2 is guidance-distilled and `flux3-klein` runs at a fixed cfg: neither takes a
-  **negative prompt**; phrase exclusions positively.
-- `--guidance` is read only by the FLUX.2 profiles (`flux2-dev`, `flux2-klein`), and
-  `--lora <file>` only by `flux2-dev`; the other profiles, `flux3-klein` included, ignore both.
-- `--ref <image>` conditions the model on a **reference image**. The file is copied into
-  ComfyUI's input dir and VAE-encoded. `flux2-dev` takes several (repeatable), spliced
-  into the conditioning via `ReferenceLatent` — FLUX.2's native mechanism for locking a
-  subject's look/identity or a palette. `flux3-klein` takes exactly one (image-edit via
-  `ReferenceMultiLatent`; the reference is scaled to 1 MP). Other profiles ignore it.
-- The seed is explicit and required; reuse it to reproduce, vary it to explore.
+Sizes: a managed backend takes only the sizes it lists, and the client holds no list. For `flux3-klein`, recorded jobs ran at 1248x832, 832x1248 and 1024x1024, the profile default. Leave out `--width` and `--height` to get the default. A size outside the list can fail with `submit_rejected`. Crop and scale on the CPU instead.
 
-Each result is printed as `output: <path>`.
+## 3. Wait, then fetch at once
+Poll `forge job status --job-id <id>` until `terminal` is true. Then fetch every artifact in the same turn:
 
-## 3. Share (when the user asks)
-The box is VPN-only. When the user wants a result off the box, use **`/forge:publish-file`**
-on the output path — don't publish automatically (it pushes bytes to the cloud).
+    "${CLAUDE_PLUGIN_ROOT}/bin/forge" artifact get --job-id <id> --artifact-id <artifact id> --destination <path> [--expected-sha256 <hex>]
+
+The result holds `sha256`. Write it in your record. Pass `--expected-sha256` when you know the digest, for example on a second fetch. The command then refuses a file that differs. A fetch that comes too late fails with `artifact_expired`. Then submit the job again with the same seed.
+
+## Waiting job
+A submit can return `phase` "queued" and a `pair` (`<model>/<quant>`). The job is stored. It runs when the coordinator has loaded that pair and the job's turn comes.
+- Follow it with `forge job status --job-id <id>`. Use the id from the submit. `state` goes accepted, running, then succeeded or failed. Stop when `terminal` is true.
+- Cancel it with `forge job cancel --job-id <id>`. The summary is "cancelled" and has no code.
+- A failed job has `failure_summary` "<outcome> (<code>): <line>". The codes are `wait_timeout`, `forge_mode_ended`, `not_dispatched` and `producer_failed`. The next step for each is in `references/serving-coordinator.md`. Read it before you submit again.
+- A job for a pair that is not loaded makes the coordinator load that pair. The load needs free memory. Before you submit such a job, stop or pause your own heavy work, as you do before `forge mode on`. Submit one such job at a time. `forge mode status` shows `queued_pairs`.
+- Never restart the backend. Never run a system command to free memory. Run `forge mode status`, then wait or tell the user.
+
+## 4. Share (when the user asks)
+The box is VPN-only. Use `/forge:publish-file` on the output path. Do not publish by yourself, because it pushes bytes to the cloud.
+
+## Direct script
+For a ComfyUI that the user runs himself, `scripts/gen_image.py` is the direct path. It has no licence check, no job id and no fetch. Its steps are in `references/image-options.md`.
 
 ## Notes
-- Models live in `models/*.json` (a profile = family + weights + default params). A new
-  **version** is a new profile (data); a new **architecture** is a new family builder in
-  `scripts/model_registry.py`. See `references/comfyui-graph.md`.
-- Quality default: prefer base steps over speed LoRAs — see `references/quality-policy.md`.
-- Graph internals: `references/comfyui-graph.md`. Runtime gotchas: `references/spark-notes.md`.
-- Model practices: `references/image-practices.md` holds the rules for a picture that goes into a product (size,
-  seeds, the licence, the record of what made a file) and what was measured for each model. Read it before you plan a batch of jobs.
-- Techniques build on this skill, name no model and live in other plugins. The first is
-  `/game-assets:layered-background`: one picture becomes parallax layers for a 2D scene.
+- Prefer base steps over speed LoRAs: `references/quality-policy.md`. Graph internals: `references/comfyui-graph.md`. Runtime notes: `references/spark-notes.md`.
+- `references/image-practices.md` holds the rules for a picture that goes into a product, and what was measured for each model. Read it before you plan a batch of jobs.
+- A new model is a profile in `models/*.json`. A new architecture is a family in `scripts/model_registry.py`.
+- Techniques that build on this skill live in other plugins, for example `/game-assets:layered-background`.

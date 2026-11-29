@@ -34,10 +34,20 @@ Poll `forge job status --job-id <id>` until `terminal` is true. Then fetch every
 
 Do not wait before you fetch. An artifact that nobody fetches leaves the share 15 minutes after the job ends. A fetched artifact leaves the share 1 minute after the fetch. A fetch that comes too late fails with `artifact_expired`. Then submit the job again with the same seed.
 
+## Waiting job
+A submit can return `phase` "queued" and a `pair` (`<model>/<quant>`). The job is stored. It runs when the coordinator has loaded that pair and the job's turn comes.
+- Follow it with `forge job status --job-id <id>`. Use the id from the submit. `state` goes accepted, running, then succeeded or failed. Stop when `terminal` is true.
+- Cancel it with `forge job cancel --job-id <id>`. The summary is "cancelled" and has no code.
+- A failed job has `failure_summary` "<outcome> (<code>): <line>". The codes are `wait_timeout`, `forge_mode_ended`, `not_dispatched` and `producer_failed`. The next step for each is in `references/serving-coordinator.md`. Read it before you submit again.
+- A job for a pair that is not loaded makes the coordinator load that pair. The load needs free memory. Before you submit such a job, stop or pause your own heavy work, as you do before `forge mode on`. Submit one such job at a time. `forge mode status` shows `queued_pairs`.
+- Never restart the backend. Never run a system command to free memory. Run `forge mode status`, then wait or tell the user.
+
 ## 4. Share (when the user asks)
 The box is VPN-only. To get a track off the box, use **`/forge:publish-file`** on the output path. Do not publish automatically, because it pushes bytes to the cloud.
 
 ## 5. Direct script (plain ComfyUI, no client)
+
+For a ComfyUI that the user runs himself. The script has no licence check, no job id and no fetch. `env_check.sh` belongs to this path only.
 
     "${CLAUDE_PLUGIN_ROOT}/scripts/env_check.sh"
     python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gen_audio.py" --tags "<style>" --seed <int> [--lyrics "<text>"] [--duration <seconds>] [--model <name>]

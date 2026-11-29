@@ -22,8 +22,10 @@ read `references/setup-hunyuan3d.md` and follow it once to install it.
 - Background is removed automatically (rembg) before reconstruction.
 - `--decimate N` collapses the mesh to ~N faces and flat-shades it (needs Blender on
   the host); 0 keeps the dense mesh.
-- ~1 minute per mesh on the GPU. On `cudaErrorDevicesUnavailable`, restart the
-  container: `docker restart "$FORGE_COMFY_CONTAINER"`.
+- ~1 minute per mesh on the GPU. On `cudaErrorDevicesUnavailable`, do not restart
+  the container. If a serving coordinator manages it, run `forge mode status`, then
+  wait or tell the user. If the user runs it himself, ask the user to restart it.
+  See `references/serving-coordinator.md`.
 
 Prints `glb: <host-path>` (and `glb_decimated:` when decimating). When the user wants it
 off the box, use **`/forge:publish-file`** on the GLB — don't publish automatically.
