@@ -1,0 +1,133 @@
+"""One function per command: read the request, call the backend, return the result object."""
+from __future__ import annotations
+
+import argparse
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+from forge import licences, models, reference_images
+from forge.backend import (
+    ArtifactFetchRequest,
+    Backend,
+    ImageJobRequest,
+    ImageModel,
+    ModeOutcome,
+    ModeResult,
+    ModeSwitch,
+)
+from forge.errors import ErrorCode, ForgeError
+
+MODEL_CONFIG_KEY = "FORGE_MODEL"
+QUANT_CONFIG_KEY = "FORGE_QUANT"
+
+
+@dataclass(frozen=True)
+class CommandContext:
+    backend: Backend
+    config: Mapping[str, str]
+
+
+def run_capabilities(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    capabilities = context.backend.capabilities()
+    licence_records = licences.load_licence_records()
+    return {
+        "backend_version": capabilities.backend_version,
+        "mode_supported": capabilities.mode_supported,
+        "max_artifact_bytes": capabilities.max_artifact_bytes,
+        "models": [_model_listing(model, licence_records) for model in capabilities.models],
+    }
+
+
+def run_image(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    model = models.resolve_image_model(
+        parsed_arguments.model or context.config[MODEL_CONFIG_KEY],
+        parsed_arguments.quant or context.config.get(QUANT_CONFIG_KEY) or None,
+    )
+    record = licences.licence_for_model(model.name)
+    clearance = licences.assess_clearance(
+        record,
+        commercial_safe_requested=parsed_arguments.commercial_safe,
+        non_commercial_opt_in=parsed_arguments.allow_non_commercial,
+    )
+    licences.require_clearance(model.name, record, clearance)
+
+    reference_paths = tuple(Path(raw_path) for raw_path in parsed_arguments.reference or ())
+    if reference_paths:
+        models.require_reference_support(model, len(reference_paths))
+        reference_images.require_usable_reference_images(reference_paths)
+    submitted = context.backend.submit(
+        ImageJobRequest(
+            model=model.name,
+            quant=model.quant,
+            prompt=parsed_arguments.prompt,
+            seed=parsed_arguments.seed,
+            width=parsed_arguments.width,
+            height=parsed_arguments.height,
+            steps=parsed_arguments.steps,
+            guidance=parsed_arguments.guidance,
+            lora=parsed_arguments.lora,
+            reference_images=reference_paths,
+        )
+    )
+    return {
+        "job_id": submitted.job_id,
+        "state": submitted.state,
+        "model": model.name,
+        "quant": model.quant,
+        "seed": parsed_arguments.seed,
+        "licence": licences.licence_result(record, non_commercial_opt_in=parsed_arguments.allow_non_commercial),
+    }
+
+
+def run_job_status(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    status = context.backend.job_status(parsed_arguments.job_id)
+    return {
+        "job_id": status.job_id,
+        "state": status.state,
+        "terminal": status.state.is_terminal,
+        "artifacts": [asdict(artifact) for artifact in status.artifacts],
+        "failure_summary": status.failure_summary,
+    }
+
+
+def run_artifact_get(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    fetched = context.backend.fetch_artifact(
+        parsed_arguments.job_id,
+        parsed_arguments.artifact_id,
+        ArtifactFetchRequest(
+            destination=Path(parsed_arguments.destination).absolute(),
+            expected_sha256=parsed_arguments.expected_sha256,
+            overwrite=parsed_arguments.overwrite,
+        ),
+    )
+    return {**asdict(fetched), "destination": str(fetched.destination)}
+
+
+def run_mode_status(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    return _mode_result(context.backend, "mode status", context.backend.mode_status())
+
+
+def run_mode_set(context: CommandContext, parsed_arguments: argparse.Namespace) -> dict[str, Any]:
+    switch: ModeSwitch = parsed_arguments.switch
+    return _mode_result(context.backend, f"mode {switch.value}", context.backend.mode_set(switch))
+
+
+def _mode_result(backend: Backend, operation: str, result: ModeResult) -> dict[str, Any]:
+    if result.outcome is ModeOutcome.UNSUPPORTED:
+        raise ForgeError(
+            ErrorCode.UNSUPPORTED,
+            f"backend '{backend.name}' has no mode; '{operation}' is not available",
+            {"operation": operation, "backend": backend.name},
+        )
+    return {"outcome": result.outcome, "view": dict(result.view)}
+
+
+def _model_listing(model: ImageModel, licence_records: Mapping[str, licences.LicenceRecord]) -> dict[str, Any]:
+    record = licence_records.get(model.name)
+    return {
+        **asdict(model),
+        "weights_commercial_use": record is not None and record.weights_commercial_use,
+        "licence_verified": record is not None and record.verified,
+    }

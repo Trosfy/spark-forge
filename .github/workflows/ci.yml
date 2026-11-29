@@ -20,12 +20,28 @@ jobs:
         run: |
           jq empty .claude-plugin/marketplace.json
           jq empty plugins/forge/.claude-plugin/plugin.json
+          jq empty plugins/forge/forge/licences.json
 
       - name: python compile
         run: python3 -m py_compile plugins/forge/scripts/*.py
 
+      - name: python compile forge package
+        run: python3 -m py_compile plugins/forge/forge/*.py plugins/forge/bin/forge plugins/forge/tests/*.py
+
       - name: build model graphs
         run: python3 plugins/forge/tests/test_graphs.py
+
+      - name: FLUX 3 Klein graph contract
+        run: python3 plugins/forge/tests/test_graphs_klein.py -v
+
+      - name: python compile setup tools
+        run: python3 -m py_compile setup/*.py
+
+      - name: setup tool tests
+        run: python3 -m unittest discover -s setup -p "test_*.py" -v
+
+      - name: forge package tests
+        run: python3 -m unittest discover -s plugins/forge/tests -p "test_forge_*.py" -v
 
       - name: terraform fmt
         uses: hashicorp/setup-terraform@v3

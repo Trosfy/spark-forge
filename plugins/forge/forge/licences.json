@@ -1,0 +1,92 @@
+{
+  "ace-step-1.5": {
+    "weights_licence": "MIT (weights); Apache-2.0 (code)",
+    "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "Terms as stated in setup/models.manifest. MIT and Apache-2.0 place no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  },
+  "flux2-dev": {
+    "weights_licence": "FLUX [dev] Non-Commercial License v2.0",
+    "source": "https://github.com/black-forest-labs/flux2/blob/main/model_licenses/LICENSE-FLUX-DEV",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "Section 2.d allows use of Output for any purpose, including commercial, but the weights are licensed solely for non-commercial purposes (sections 1.c, 2.a, 2.b, 4.a). Producing assets for a monetised product is treated as not covered. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-28"
+  },
+  "flux2-klein": {
+    "weights_licence": "Apache-2.0",
+    "source": "https://github.com/black-forest-labs/flux2",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "Terms as stated in setup/models.manifest for FLUX.2 klein 4B. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  },
+  "flux3-klein": {
+    "weights_licence": "FLUX Kommunity License v1.0",
+    "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein/blob/main/LICENSE.md",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "Section 2.a allows commercial use of Outputs only to a Qualifying User, meaning you together with your affiliates have gross annualized revenue under US$5,000,000 (section 1.e); a Qualifying User may run the model in a production environment solely to generate such Outputs. Any other use is limited to Non-Commercial Purposes (sections 2.a, 2.b). Outputs are not Derivatives (section 1.a). Under section 2.e a Qualifying User must keep content filters against unlawful, unsafe or infringing content, or have Output reviewed for unlawful or infringing content before any public or non-public distribution, display, transmission or dissemination. Recorded as not commercial because this tool cannot check the Qualifying User condition. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
+  },
+  "hunyuanvideo-1.5": {
+    "weights_licence": "Not recorded; see the upstream model card",
+    "source": "https://huggingface.co/tencent/HunyuanVideo-1.5",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "setup/models.manifest does not state the terms. Read the upstream licence, including any territory restrictions, before commercial use.",
+    "verified": false,
+    "verified_on": null
+  },
+  "krea-2": {
+    "weights_licence": "Not recorded",
+    "source": null,
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "Neither THIRD_PARTY.md nor setup/models.manifest states the terms for this model.",
+    "verified": false,
+    "verified_on": null
+  },
+  "qwen-image": {
+    "weights_licence": "Apache-2.0",
+    "source": "https://huggingface.co/Qwen/Qwen-Image",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "Terms as stated in setup/models.manifest. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  },
+  "wan2.2-i2v-14b": {
+    "weights_licence": "Apache-2.0",
+    "source": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "Terms as stated in setup/models.manifest. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  },
+  "wan2.2-ti2v-5b": {
+    "weights_licence": "Not recorded",
+    "source": null,
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "setup/models.manifest states the Apache-2.0 terms for the 14B model only, not for this 5B model.",
+    "verified": false,
+    "verified_on": null
+  },
+  "z-image-turbo": {
+    "weights_licence": "Apache-2.0",
+    "source": "https://huggingface.co/Tongyi-MAI/Z-Image",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "Terms as stated in setup/models.manifest. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  }
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# Text-to-image via a model profile (default flux2-dev) on a local ComfyUI instance.
+# Text-to-image, or image-edit with --ref, via a model profile (default flux3-klein) on a
+# local ComfyUI instance.
 import argparse
 import json
 import os
@@ -32,7 +33,7 @@ def main():
     ap.add_argument("--guidance", type=float, default=None)
     ap.add_argument("--lora", default=None, help="lora filename in ComfyUI's loras dir")
     ap.add_argument("--ref", action="append", default=None, metavar="PATH",
-                    help="reference image to condition on (FLUX.2 only; repeatable for multi-reference)")
+                    help="reference image to condition on (FLUX.2: repeatable; flux3-klein: one, for image-edit)")
     ap.add_argument("--prefix", default="forge/image/image")
     ap.add_argument("--list-models", action="store_true", help="list available models + quants and exit")
     ap.add_argument("--print-graph", action="store_true", help="build and print the graph JSON; do not run ComfyUI")

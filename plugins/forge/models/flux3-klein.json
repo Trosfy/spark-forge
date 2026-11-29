@@ -1,0 +1,18 @@
+{
+  "family": "flux3_klein",
+  "clip": "qwen3vl_4b_bf16.safetensors",
+  "vae": "flux3-klein-vae.safetensors",
+  "width": 1024,
+  "height": 1024,
+  "steps": 16,
+  "cfg": 1.0,
+  "sampler": "euler",
+  "scheduler": "simple",
+  "default_quant": "bf16",
+  "quants": {
+    "bf16": {
+      "unet": "flux3-image-klein-bf16.safetensors"
+    }
+  },
+  "resident_gb": 36
+}
