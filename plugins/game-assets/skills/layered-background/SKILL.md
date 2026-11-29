@@ -1,6 +1,6 @@
 ---
 name: layered-background
-description: Turn one generated picture into parallax layers for a 2D game or any scrolling scene. Covers the look of the style (eye-level camera, depth planes, air between them, foreground silhouettes, how far each layer moves) and the processing (depth cut on the CPU, soft alpha edges, filled holes, a baked grade for each layer, checks, the record of what made each file). Use whenever the user wants a parallax background, a layered 2D backdrop, depth layers, a side-scroller or title-screen background with depth, a "layered 2D" or hand-painted metroidvania look, or asks to split, slice or cut a picture into layers by depth, even if they only say "make a background for my game". It names no model. The forge plugin's image skill makes the pictures with any image model that it runs.
+description: Turn one generated picture into parallax layers for a 2D game or any scrolling scene. Covers the look of the style (eye-level camera, depth planes, air between them, foreground silhouettes, how far each layer moves) and the processing (depth cut on the CPU, soft alpha edges, filled holes, a baked grade for each layer, checks, the record of what made each file). Use whenever the user wants a parallax background, a layered 2D backdrop, depth layers, a side-scroller or title-screen background with depth, a "layered 2D" or hand-painted metroidvania look, or asks to split, slice or cut a picture into layers by depth, even if they only say "make a background for my game". It names no model. The forge plugin's generate-image skill makes the pictures with any image model that it runs.
 ---
 
 # Layered background: one picture becomes parallax layers
@@ -10,7 +10,7 @@ level looks into a deep space. The space is cut into flat planes, and the planes
 the camera pans. One generated picture gives every plane the same light and the same hand, so the planes fit
 together. A picture without the look below cannot be cut into good layers, so the look comes first.
 
-Image skill: `/forge:image`, of the forge plugin. This file calls it "the image skill". It makes the pictures, and
+Image skill: `/forge:generate-image`, of the forge plugin. This file calls it "the image skill". It makes the pictures, and
 its image practices hold the model rules (size, seeds, the licence, the record of what made a file). Invoke it
 and read its practices before the first job. This plugin reads no file of another plugin. Numbers, code and
 check limits for the steps below are in `references/method.md` beside this file.

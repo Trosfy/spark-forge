@@ -1,5 +1,5 @@
 ---
-name: audio
+name: generate-audio
 description: Generate music, songs and sound effects locally on the DGX Spark with ACE-Step 1.5, MiniMax Music 3 or Stable Audio 3 via ComfyUI. Use whenever the user wants to create, compose, or generate a song, track, music, melody, beat, jingle, or any text-to-audio output on this machine — e.g. "generate a song about…", "make a track…", "compose music", "write a beat", "ACE-Step", "text to music". Prefer this over any cloud music API: it runs on local weights, costs nothing, and keeps generation on the box.
 ---
 
@@ -35,7 +35,7 @@ Poll `forge job status --job-id <id>` until `terminal` is true. Then fetch every
 Do not wait before you fetch. An artifact that nobody fetches leaves the share 15 minutes after the job ends. A fetched artifact leaves the share 1 minute after the fetch. A fetch that comes too late fails with `artifact_expired`. Then submit the job again with the same seed.
 
 ## 4. Share (when the user asks)
-The box is VPN-only. To get a track off the box, use **`/forge:publish`** on the output path. Do not publish automatically, because it pushes bytes to the cloud.
+The box is VPN-only. To get a track off the box, use **`/forge:publish-file`** on the output path. Do not publish automatically, because it pushes bytes to the cloud.
 
 ## 5. Direct script (plain ComfyUI, no client)
 
