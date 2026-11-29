@@ -16,6 +16,7 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 | Path | What |
 |---|---|
 | `plugins/forge/` | The `forge` plugin: skills `forge:image` and `forge:mesh`, plus the scripts they run |
+| `plugins/game-assets/` | The `game-assets` plugin: techniques that turn generated pictures into game assets |
 | `infra/` | Terraform (and a no-Terraform fallback) for a private S3 artifact bucket |
 | `setup/` | Spark provisioning — model manifest + Hunyuan3D setup (the delta on top of NVIDIA's base) |
 | `config.example` | Copy to `~/.config/forge/config` |
@@ -28,6 +29,9 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 - **`/forge:audio`** — text-to-music with ACE-Step 1.5 (tags + lyrics → an MP3 track).
 - **`/forge:video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
 - **`/forge:publish`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
+
+**`game-assets`**: techniques for game art. Generation goes through the `forge` image skill.
+- `/game-assets:layered-background`: one generated picture becomes parallax layers for a 2D scene (depth cut on the CPU, graded layers, foreground silhouettes, measured checks).
 
 **`setup`** — provision the stack:
 - **`/setup:cdn`** — provision the S3 + CloudFront download infra (Terraform) and wire the config; plans first, applies on confirmation.

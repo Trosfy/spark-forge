@@ -1,0 +1,8 @@
+{
+  "name": "game-assets",
+  "version": "0.1.0",
+  "description": "Techniques that turn generated pictures into game assets. First skill: layered-background, one picture into parallax layers for a 2D scene. Generation goes through the forge plugin's image skill.",
+  "author": {
+    "name": "Christopher Deodat"
+  }
+}
