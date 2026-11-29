@@ -130,6 +130,7 @@ class CapabilitiesCommandTest(unittest.TestCase):
                 "family": "flux2",
                 "quants": ["fp8", "nvfp4"],
                 "default_quant": "nvfp4",
+                "modality": "image",
                 "weights_commercial_use": False,
                 "licence_verified": True,
             },
