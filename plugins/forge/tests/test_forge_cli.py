@@ -130,6 +130,7 @@ class CapabilitiesCommandTest(unittest.TestCase):
                 "family": "flux2",
                 "quants": ["fp8", "nvfp4"],
                 "default_quant": "nvfp4",
+                "modality": "image",
                 "weights_commercial_use": False,
                 "licence_verified": True,
             },
@@ -138,6 +139,16 @@ class CapabilitiesCommandTest(unittest.TestCase):
 
 
 class ImageCommandTest(unittest.TestCase):
+    def test_a_job_that_the_backend_stores_for_later_shows_its_phase_and_pair_and_another_shows_neither(self):
+        stored = FakeBackend()
+        stored.stored_for_later = True
+        arguments = IMAGE_ARGUMENTS + ["--model", "z-image-turbo", "--quant", "bf16"]
+        result = run_cli(arguments, backend=stored).result
+        self.assertEqual((result["phase"], result["pair"]), ("queued", "z-image-turbo/bf16"))
+        immediate = run_cli(arguments, backend=FakeBackend()).result
+        self.assertNotIn("phase", immediate)
+        self.assertNotIn("pair", immediate)
+
     def test_submits_one_request_and_returns_the_job_the_model_and_the_licence(self):
         backend = FakeBackend()
         run = run_cli(

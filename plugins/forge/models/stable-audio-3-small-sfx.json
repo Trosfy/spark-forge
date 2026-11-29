@@ -1,0 +1,16 @@
+{
+  "family": "stable_audio_3",
+  "duration": 5.0,
+  "steps": 8,
+  "cfg": 1.0,
+  "sampler": "lcm",
+  "scheduler": "simple",
+  "default_quant": "fp32",
+  "quants": {
+    "fp32": {
+      "checkpoint": "stable_audio_3_small_sfx.safetensors",
+      "clip": "t5gemma_b_b_ul2.safetensors"
+    }
+  },
+  "resident_gb": 9
+}

@@ -20,6 +20,8 @@ jobs:
         run: |
           jq empty .claude-plugin/marketplace.json
           jq empty plugins/forge/.claude-plugin/plugin.json
+          jq empty plugins/forge-setup/.claude-plugin/plugin.json
+          jq empty plugins/game-assets/.claude-plugin/plugin.json
           jq empty plugins/forge/forge/licences.json
 
       - name: python compile
@@ -33,6 +35,9 @@ jobs:
 
       - name: FLUX 3 Klein graph contract
         run: python3 plugins/forge/tests/test_graphs_klein.py -v
+
+      - name: audio graph contracts
+        run: python3 plugins/forge/tests/test_graphs_audio.py -v
 
       - name: python compile setup tools
         run: python3 -m py_compile setup/*.py

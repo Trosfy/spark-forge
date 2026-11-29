@@ -15,7 +15,8 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 | Path | What |
 |---|---|
-| `plugins/forge/` | The `forge` plugin: skills `forge:image` and `forge:mesh`, plus the scripts they run |
+| `plugins/forge/` | The `forge` plugin: skills `forge:generate-image` and `forge:image-to-mesh`, plus the scripts they run |
+| `plugins/game-assets/` | The `game-assets` plugin: techniques that turn generated pictures into game assets |
 | `infra/` | Terraform (and a no-Terraform fallback) for a private S3 artifact bucket |
 | `setup/` | Spark provisioning — model manifest + Hunyuan3D setup (the delta on top of NVIDIA's base) |
 | `config.example` | Copy to `~/.config/forge/config` |
@@ -23,19 +24,21 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 ## Skills
 
 **`forge`** — use the stack:
-- **`/forge:image`** — text-to-image with FLUX.2, FLUX.2 Klein, or Z-Image Turbo via ComfyUI.
-- **`/forge:mesh`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
-- **`/forge:audio`** — text-to-music with ACE-Step 1.5 (tags + lyrics → an MP3 track).
-- **`/forge:video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
-- **`/forge:publish`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
+- **`/forge:generate-image`** — text-to-image with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2, through the `forge image` command or ComfyUI.
+- **`/forge:image-to-mesh`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
+- **`/forge:generate-audio`** — music and sound effects with ACE-Step 1.5, MiniMax Music 3 or Stable Audio 3 (prompt + lyrics → an audio file).
+- **`/forge:generate-video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
+- **`/forge:publish-file`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
 
-**`setup`** — provision the stack:
-- **`/setup:cdn`** — provision the S3 + CloudFront download infra (Terraform) and wire the config; plans first, applies on confirmation.
-- **`/setup:hunyuan`** — install Hunyuan3D-2.1 (image-to-3D) into the ComfyUI container for `/forge:mesh`.
+**`game-assets`**: techniques for game art. Generation goes through the `forge:generate-image` skill.
+- `/game-assets:layered-background`: one generated picture becomes parallax layers for a 2D scene (depth cut on the CPU, graded layers, foreground silhouettes, measured checks).
+
+**`forge-setup`** — provision the stack:
+- **`/forge-setup:provision-cdn`** — provision the S3 + CloudFront download infra (Terraform) and wire the config; plans first, applies on confirmation.
 
 ## Models & quantizations
 
-`forge:image`, `forge:audio`, and `forge:video` run off one small registry: a **family** is a ComfyUI graph (code), a **model**
+`forge:generate-image`, `forge:generate-audio`, and `forge:generate-video` run off one small registry: a **family** is a ComfyUI graph (code), a **model**
 is a profile (`plugins/forge/models/*.json`) of shared params, and each model carries a
 **`quants`** map — one entry per quantization (NVFP4 / BF16 / FP8 / GGUF) that overrides only
 the weights that change. Select one with `--quant` (or `FORGE_QUANT`):
@@ -67,8 +70,8 @@ documents only the generation-stack delta in [`setup/`](setup/README.md).
 
 ```
 /plugin marketplace add Trosfy/spark-forge
-/plugin install forge@spark-forge    # use:       image / mesh / publish
-/plugin install setup@spark-forge    # provision: cdn (optional)
+/plugin install forge@spark-forge    # use:       generate-image / image-to-mesh / publish-file
+/plugin install forge-setup@spark-forge    # provision: provision-cdn (optional)
 ```
 
 Add via Git (as above), not a raw file URL — the marketplace serves the plugin by
@@ -93,8 +96,8 @@ per key, environment > file > built-in default. See `config.example` for all key
 In Claude Code:
 
 ```
-/forge:image      # "generate an image of a brass astrolabe on dark velvet, seed 1234"
-/forge:mesh      # "turn that image into a 3D model"
+/forge:generate-image      # "generate an image of a brass astrolabe on dark velvet, seed 1234"
+/forge:image-to-mesh      # "turn that image into a 3D model"
 ```
 
 Or call the scripts directly:
@@ -162,8 +165,8 @@ models — the ones modern accelerators are being optimized for:
 - **More image models** — Stable Diffusion XL, Qwen-Image, Z-Image Turbo, and FLUX.2 Klein,
   each a registry *family* (a ComfyUI graph + profiles), added as it's installed and tested.
 - **Image editing** — Qwen-Image-Edit, as a `forge:edit` skill.
-- **Audio** — music generation via ACE-Step 1.5 / 1.5-XL (`forge:audio`).
-- **`setup:models`** — scripted model-weight provisioning, once there's a clean per-platform source.
+- **Audio** — music generation via ACE-Step 1.5 / 1.5-XL (`forge:generate-audio`).
+- **`forge-setup:models`** — scripted model-weight provisioning, once there's a clean per-platform source.
 - **Multi-platform** — profiles for non-DGX-Spark accelerators (Apple Silicon, AMD Ryzen AI Max+ /
   Strix Halo); the ComfyUI engine is already platform-agnostic, so it's mostly profiles + setup docs.
 - **Hunyuan3D durability** — bind-mount the repo + weights out of the container's writable layer.

@@ -46,6 +46,8 @@ class FakeBackend(Backend):
         self.artifact_content = artifact_content
         self.submitted_requests: list[ImageJobRequest] = []
         self.failures: dict[str, Exception] = {}
+        self.mode_set_calls: list[tuple[ModeSwitch, str | None, bool]] = []
+        self.stored_for_later = False  # a backend that stores a submit and runs it later answers it as queued
         self.status = JobStatus(
             job_id=FAKE_JOB_ID,
             state=JobState.SUCCEEDED,
@@ -68,6 +70,8 @@ class FakeBackend(Backend):
     def submit(self, request: ImageJobRequest) -> SubmittedJob:
         self._raise_scripted_failure("submit")
         self.submitted_requests.append(request)
+        if self.stored_for_later:
+            return SubmittedJob(job_id=FAKE_JOB_ID, state=JobState.ACCEPTED, phase="queued", pair=f"{request.model}/{request.quant}")
         return SubmittedJob(job_id=FAKE_JOB_ID, state=JobState.ACCEPTED)
 
     def job_status(self, job_id: str) -> JobStatus:
@@ -90,10 +94,13 @@ class FakeBackend(Backend):
             return ModeResult.unsupported()
         return ModeResult(ModeOutcome.REPORTED, {"state": "on"})
 
-    def mode_set(self, switch: ModeSwitch) -> ModeResult:
+    def mode_set(
+        self, switch: ModeSwitch, pair: str | None = None, allow_candidate: bool = False
+    ) -> ModeResult:
         self._raise_scripted_failure("mode_set")
         if not self.mode_supported:
             return ModeResult.unsupported()
+        self.mode_set_calls.append((switch, pair, allow_candidate))
         return ModeResult(ModeOutcome.ACCEPTED, {"desired": switch.value})
 
     def _raise_scripted_failure(self, operation: str) -> None:

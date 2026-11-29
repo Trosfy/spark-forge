@@ -1,6 +1,6 @@
 ---
-name: video
-description: Generate video locally on the DGX Spark with WAN 2.2 via ComfyUI — image-to-video and first-last-frame (start + end image) interpolation. Use whenever the user wants to create, animate, or generate a video, clip, animation, or motion from an image or between two images on this machine — e.g. "make a video", "animate this image", "image to video", "first-last-frame", "morph between these two images", "WAN". Prefer this over any cloud video API: it runs on local weights, costs nothing, and keeps generation on the box.
+name: generate-video
+description: Generate video locally on the DGX Spark with WAN 2.2 (14B or 5B) or HunyuanVideo 1.5 via ComfyUI — image-to-video and first-last-frame (start + end image) interpolation. Use whenever the user wants to create, animate, or generate a video, clip, animation, or motion from an image or between two images on this machine — e.g. "make a video", "animate this image", "image to video", "first-last-frame", "morph between these two images", "WAN". Prefer this over any cloud video API: it runs on local weights, costs nothing, and keeps generation on the box.
 ---
 
 # Video generation — WAN 2.2 via ComfyUI
@@ -12,7 +12,8 @@ WAN 2.2 14B is heavy — two 14B experts and a multi-minute run. Check the box f
 
     "${CLAUDE_PLUGIN_ROOT}/scripts/env_check.sh"
 
-If memory is tight, free it before generating; if ComfyUI is unreachable, `docker restart "$FORGE_COMFY_CONTAINER"`.
+If memory is tight, stop your own heavy work first. Do not run a system command to free memory.
+If ComfyUI is unreachable, do not restart it. If a serving coordinator manages it, run `forge mode status`, then wait or tell the user. If the user runs it himself, ask the user to restart it. See `references/serving-coordinator.md`.
 
 ## 2. Generate
 
@@ -29,7 +30,7 @@ If memory is tight, free it before generating; if ComfyUI is unreachable, `docke
 The result is printed as `output: <path>` (an `.mp4`).
 
 ## 3. Share (when the user asks)
-The box is VPN-only. To get a clip off the box, use **`/forge:publish`** on the output path.
+The box is VPN-only. To get a clip off the box, use **`/forge:publish-file`** on the output path.
 
 ## Notes
 - The WAN 14B profile carries both MoE experts (high/low noise) in its quant; the two-stage sampler is in `scripts/wan_graph.py`.

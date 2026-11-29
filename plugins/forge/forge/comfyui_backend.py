@@ -20,10 +20,11 @@ from http.client import HTTPException, IncompleteRead
 from pathlib import Path
 from typing import Any
 
-from forge import artifacts, models
+from forge import artifacts, comfyui_audio, models
 from forge.backend import (
     ArtifactFetchRequest,
     ArtifactRef,
+    AudioJobRequest,
     Backend,
     Capabilities,
     FetchedArtifact,
@@ -88,9 +89,12 @@ class ComfyUiBackend(Backend):
             models=models.image_models(),
         )
 
-    def submit(self, request: ImageJobRequest) -> SubmittedJob:
-        uploaded_names = tuple(self._upload_reference_image(path) for path in request.reference_images)
-        graph = _build_graph(request, uploaded_names)
+    def submit(self, request: ImageJobRequest | AudioJobRequest) -> SubmittedJob:
+        if isinstance(request, AudioJobRequest):
+            graph = comfyui_audio.build_audio_graph(request)
+        else:
+            uploaded_names = tuple(self._upload_reference_image(path) for path in request.reference_images)
+            graph = _build_graph(request, uploaded_names)
         reply = self._http.post_json("/prompt", {"prompt": graph}, ErrorCode.SUBMIT_REJECTED)
         job_id = _require_text(_require_mapping(reply, "submit reply"), "prompt_id")
         return SubmittedJob(job_id=job_id, state=JobState.ACCEPTED)
@@ -135,7 +139,9 @@ class ComfyUiBackend(Backend):
     def mode_status(self) -> ModeResult:
         return ModeResult.unsupported()
 
-    def mode_set(self, switch: ModeSwitch) -> ModeResult:
+    def mode_set(
+        self, switch: ModeSwitch, pair: str | None = None, allow_candidate: bool = False
+    ) -> ModeResult:
         return ModeResult.unsupported()
 
     def _find_artifact(self, job_id: str, artifact_id: str) -> ArtifactRef:

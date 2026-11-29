@@ -25,10 +25,10 @@ avail_gb=$(($(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1024 / 1024))
 echo "info  MemAvailable ${avail_gb}GB"
 if [ "$avail_gb" -lt 40 ]; then
   echo "warn  < 40GB free: FLUX.2 may partial-offload and slow down."
-  echo "      try: sysctl -w vm.drop_caches=3   (and stop other GPU services)"
+  echo "      stop your own heavy work; do not run a system command to free memory."
 fi
 
 echo
-echo "stale CUDA context (cudaErrorDevicesUnavailable)? restart it:"
-echo "  docker restart $FORGE_COMFY_CONTAINER"
+echo "stale CUDA context (cudaErrorDevicesUnavailable)? ask the user to restart ComfyUI."
+echo "a managed backend: do not restart it; run 'forge mode status' and wait or report."
 exit "$rc"

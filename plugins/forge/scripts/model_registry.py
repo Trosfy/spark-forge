@@ -11,7 +11,9 @@ import flux2klein_graph
 import flux3klein_graph
 import hunyuan_graph
 import krea2_graph
+import minimaxmusic3_graph
 import qwen_image_graph
+import stableaudio3_graph
 import wan5b_graph
 import wan_graph
 import zimage_graph
@@ -27,12 +29,14 @@ FAMILIES = {
     "krea2": krea2_graph.build,
     "qwen_image": qwen_image_graph.build,
     "ace_step": acestep_graph.build,
+    "stable_audio_3": stableaudio3_graph.build,
+    "minimax_music3": minimaxmusic3_graph.build,
     "wan_video": wan_graph.build,
     "wan_ti2v": wan5b_graph.build,
     "hunyuan_video": hunyuan_graph.build,
 }
 # non-image families, so each CLI handles (and lists) only its own modality
-AUDIO_FAMILIES = {"ace_step"}
+AUDIO_FAMILIES = {"ace_step", "stable_audio_3", "minimax_music3"}
 VIDEO_FAMILIES = {"wan_video", "wan_ti2v", "hunyuan_video"}
 
 

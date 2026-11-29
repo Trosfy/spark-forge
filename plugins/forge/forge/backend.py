@@ -81,9 +81,23 @@ class ImageJobRequest:
 
 
 @dataclass(frozen=True)
+class AudioJobRequest:
+    """A text-to-audio request; None for a duration means the model default."""
+
+    model: str
+    quant: str | None
+    prompt: str
+    seed: int
+    lyrics: str | None = None
+    duration_seconds: float | None = None
+
+
+@dataclass(frozen=True)
 class SubmittedJob:
     job_id: str
     state: JobState
+    phase: str | None = None  # where a backend that stores a job first shows it, for example "queued"
+    pair: str | None = None  # "<model>/<quant>" while the job waits
 
 
 @dataclass(frozen=True)
@@ -147,5 +161,11 @@ class Backend(ABC):
         """Read the backend's mode; a backend without a mode answers UNSUPPORTED."""
 
     @abstractmethod
-    def mode_set(self, switch: ModeSwitch) -> ModeResult:
-        """Ask for the mode to be switched; a backend without a mode answers UNSUPPORTED."""
+    def mode_set(
+        self, switch: ModeSwitch, pair: str | None = None, allow_candidate: bool = False
+    ) -> ModeResult:
+        """Ask for the mode to be switched; a backend without a mode answers UNSUPPORTED.
+
+        pair names the `<profile>/<quant>` to load; None means the backend's default pair.
+        allow_candidate lets the backend load a pair that has not passed qualification.
+        """

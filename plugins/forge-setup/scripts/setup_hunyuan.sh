@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Provision Hunyuan3D-2.1 (image-to-3D) inside the ComfyUI container: clone the repo and
 # install the Python deps. The ~7GB shape weights (tencent/Hunyuan3D-2.1) auto-download
-# from Hugging Face on the first /forge:mesh run. Idempotent; re-run after a rebuild.
+# from Hugging Face on the first /forge:image-to-mesh run. Idempotent; re-run after a rebuild.
 set -euo pipefail
 
 # config: env > ~/.config/forge/config > /etc/forge/config
@@ -51,4 +51,4 @@ docker exec "$container" bash -lc \
 # chicken-and-egg deadlock (preflight refuses, so the first run never happens). Create it here.
 docker exec "$container" mkdir -p "$cache"
 
-echo "Hunyuan3D ready in $container. Shape weights (~7GB) auto-download to $cache on the first /forge:mesh run."
+echo "Hunyuan3D ready in $container. Shape weights (~7GB) auto-download to $cache on the first /forge:image-to-mesh run."

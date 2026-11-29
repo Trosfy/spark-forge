@@ -1,12 +1,12 @@
 ---
-name: cdn
+name: provision-cdn
 description: Provision the headless download CDN on AWS — a private S3 bucket fronted by CloudFront, optionally with signed/gated URLs and a custom domain — via the bundled Terraform module, then wire the forge config. Use whenever the user wants to set up, provision, or deploy the download/publishing infrastructure, e.g. "set up the CDN", "provision downloads", "deploy the S3/CloudFront", "set up headless downloads", "enable signed/gated downloads". Plans first and never applies without explicit confirmation.
 ---
 
-# setup:cdn — provision the headless download CDN
+# forge-setup:provision-cdn — provision the headless download CDN
 
 Provision S3 + CloudFront for artifact downloads via the `forge-cdn` Terraform module,
-then wire the config so `/forge:publish` works. Run it from a checkout of the repo — the
+then wire the config so `/forge:publish-file` works. Run it from a checkout of the repo — the
 Terraform lives in `infra/`.
 
 ## 1. Prerequisites
@@ -34,10 +34,10 @@ exists (private key stays local, `0600`), writes `infra/terraform.tfvars`, and p
     "${CLAUDE_PLUGIN_ROOT}/scripts/setup_cdn.sh" … --apply
 
 Prints `FORGE_*` lines — write them into the forge config (`~/.config/forge/config` or
-`/etc/forge/config`) so `/forge:publish` can sign + publish.
+`/etc/forge/config`) so `/forge:publish-file` can sign + publish.
 
 ## 5. Verify
-Publish a test file with `/forge:publish`. A signed deployment returns 200 for the
+Publish a test file with `/forge:publish-file`. A signed deployment returns 200 for the
 signed URL and 403 for the same URL without the signature.
 
 ## Notes
