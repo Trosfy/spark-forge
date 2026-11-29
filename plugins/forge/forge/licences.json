@@ -1,12 +1,12 @@
 {
   "ace-step-1.5": {
-    "weights_licence": "MIT (weights); Apache-2.0 (code)",
-    "source": "https://huggingface.co/ACE-Step/Ace-Step1.5",
+    "weights_licence": "MIT (weights and code)",
+    "source": "https://github.com/ace-step/ACE-Step-1.5/blob/main/LICENSE",
     "weights_commercial_use": true,
     "outputs_commercial_use": true,
-    "outputs_note": "Terms as stated in setup/models.manifest. MIT and Apache-2.0 place no restriction on using output. Not checked against the upstream licence file.",
-    "verified": false,
-    "verified_on": null
+    "outputs_note": "The upstream LICENSE file is the MIT License, Copyright (c) 2026 ACEStep, and the model card at https://huggingface.co/ACE-Step/Ace-Step1.5 states the licence as MIT. MIT places no restriction on using output. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
   },
   "flux2-dev": {
     "weights_licence": "FLUX [dev] Non-Commercial License v2.0",
@@ -53,12 +53,30 @@
     "verified": false,
     "verified_on": null
   },
+  "minimax-music-3": {
+    "weights_licence": "MiniMax-Music3 Community License",
+    "source": "https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "The licence grants an MIT-style permission to use the software and weights, with conditions. Section 3.1: a commercial product or service that uses the model must prominently display \"MiniMax-Music3\" in its user interface. Section 3.2: written authorisation from MiniMax is needed above US$20,000,000 aggregate yearly revenue. Section 4: a product or service that lets third parties generate outputs needs safeguards against uses and outputs that violate the licence. Section 2 and Exhibit A bind every use to the Acceptable Use Policy, which includes disclosing machine-generated content in a public environment and bars military use. The licence names no separate terms for outputs. Recorded as not commercial because this tool cannot check the display duty, the revenue limit or the safeguards. The Comfy-Org repack tags itself Apache-2.0, and the upstream licence governs. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
+  },
   "qwen-image": {
     "weights_licence": "Apache-2.0",
     "source": "https://huggingface.co/Qwen/Qwen-Image",
     "weights_commercial_use": true,
     "outputs_commercial_use": true,
     "outputs_note": "Terms as stated in setup/models.manifest. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
+    "verified": false,
+    "verified_on": null
+  },
+  "stable-audio-3-small-sfx": {
+    "weights_licence": "Stability AI Community License (stable-audio-community); T5Gemma text encoder under the Gemma Terms of Use",
+    "source": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx/blob/main/LICENSE.md",
+    "weights_commercial_use": false,
+    "outputs_commercial_use": false,
+    "outputs_note": "Condition 1, Stability AI Community License. The public text at https://stability.ai/community-license-agreement (dated 2024-07-05) allows commercial use only below US$1,000,000 annual revenue, requires registration with Stability AI for a commercial purpose, and requires \"Powered by Stability AI\" on a related website, interface or document. Condition 2, Gemma Terms of Use. The model repository redistributes the T5Gemma encoder under https://ai.google.dev/gemma/terms and its access prompt binds the user to the use restrictions in section 3.2 of those terms. Recorded as not commercial because this tool cannot check the revenue limit, the registration or the display duty. Not verified: the model repository is gated and answered 401, so LICENSE.md and LICENSE_GEMMA.md of the repository were not read. The terms above come from the public Stability AI page, the public Gemma page and the access prompt in the repository metadata. Re-read the repository files before a commercial use. This is a reading of the text, not legal advice.",
     "verified": false,
     "verified_on": null
   },
