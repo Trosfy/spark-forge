@@ -19,7 +19,7 @@ For a ComfyUI that the user runs himself, ask the user to restart it. Do not res
 - `forge mode on [--pair <profile>/<quant>] [--wait-seconds <n>]` loads a pair. Without `--pair` it loads the default pair of the backend. `--allow-candidate` loads a pair that has not passed qualification. Use it only when the user asks.
 - A backend without a mode makes these commands fail with `unsupported`.
 
-`mode off` and `mode on` can fail with `producer_busy`. It means that a job runs or waits. An explicit `on` also waits while any job waits. The error details can hold `retry_after_seconds`. With `--wait-seconds <n>`, forge sends the command again after that pause, until `n` seconds have passed. Without it, forge reports the refusal at once. Do not cancel the user's job to make a switch go through.
+`mode on` can fail with `producer_busy`. It means that a job runs or waits, and the coordinator refuses an `on` that names another pair until the jobs end. The error details can hold `retry_after_seconds`. With `--wait-seconds <n>`, forge sends the command again after that pause, until `n` seconds have passed. Without it, forge reports the refusal at once. Do not cancel the user's job to make a switch go through.
 
 ## Memory rule
 
@@ -36,6 +36,6 @@ A job that ends with `state` "failed" has a `failure_summary` of the form "<outc
 | `wait_timeout` | The job waited too long for its model or its turn. | Run `forge mode status`. Submit again later, when `queued_pairs` is short. |
 | `forge_mode_ended` | The mode ended while the job waited. | Tell the user. Submit again after the mode is on. |
 | `not_dispatched` | The coordinator did not start the job. | Run `forge mode status`. Submit again one time. Then tell the user. |
-| `producer_failed` | The model failed to load or to run. | Tell the user the line. Do not submit again in a loop. |
+| `producer_failed` | The image producer failed on the job. | Tell the user the line. Do not submit again in a loop. |
 
 A job that you cancel ends with the summary "cancelled" and has no code.
