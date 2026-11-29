@@ -11,6 +11,8 @@ No argument names a backend or a URL: configuration alone selects the backend.
 from __future__ import annotations
 
 import argparse
+import importlib
+import importlib.util
 import json
 import math
 import re
@@ -71,7 +73,18 @@ def build_parser() -> argparse.ArgumentParser:
     _add_job_commands(command_parsers)
     _add_artifact_commands(command_parsers)
     _add_mode_commands(command_parsers)
+    _register_command_modules(command_parsers)
     return parser
+
+
+COMMAND_MODULES = ("forge.cli_mode", "forge.cli_job", "forge.cli_audio")
+
+
+def _register_command_modules(command_parsers: Any) -> None:
+    """Let each command module that exists add its commands through its register(command_parsers) function."""
+    for module_name in COMMAND_MODULES:
+        if importlib.util.find_spec(module_name) is not None:
+            importlib.import_module(module_name).register(command_parsers)
 
 
 def _add_command(command_parsers: Any, name: str, command_name: str, handler: Any) -> argparse.ArgumentParser:
