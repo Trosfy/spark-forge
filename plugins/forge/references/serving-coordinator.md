@@ -21,6 +21,8 @@ For a ComfyUI that the user runs himself, ask the user to restart it. Do not res
 
 `mode on` can fail with `producer_busy`. It means that a job runs or waits, and the coordinator refuses an `on` that names another pair until the jobs end. The error details can hold `retry_after_seconds`. With `--wait-seconds <n>`, forge sends the command again after that pause, until `n` seconds have passed. Without it, forge reports the refusal at once. Do not cancel the user's job to make a switch go through.
 
+`mode on` can also fail with `start_memory_short`. It means that the machine has too little free memory to start the pair, or that the coordinator could not read the memory. forge reports this refusal at once, also with `--wait-seconds`. Stop or pause your own heavy work, and send the command again later. Do not stop a service that is not yours.
+
 ## Memory rule
 
 A job for a pair that is not loaded makes the coordinator load that pair. The load needs free memory on the machine. Before you submit such a job:
