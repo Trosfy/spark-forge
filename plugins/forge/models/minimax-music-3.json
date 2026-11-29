@@ -1,0 +1,22 @@
+{
+  "family": "minimax_music3",
+  "clip": "minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
+  "vae": "minimax_music3_dav.safetensors",
+  "duration": 60,
+  "steps": 30,
+  "cfg": 1.7,
+  "sampler": "euler",
+  "scheduler": "simple",
+  "cfg_scale": 1.7,
+  "top_k": 50,
+  "tile_size": 1536,
+  "overlap": 64,
+  "quality": "V0",
+  "default_quant": "int8",
+  "quants": {
+    "int8": {"unet": "minimax_music3_dit_int8_convrot.safetensors", "resident_gb": 21},
+    "fp16-dit": {"unet": "minimax_music3_dit_fp32.safetensors", "resident_gb": 27},
+    "reference": {"unet": "minimax_music3_dit_fp32.safetensors",
+                  "clip": "minimax_music3_text_encoder_bf16.safetensors", "resident_gb": 36}
+  }
+}
