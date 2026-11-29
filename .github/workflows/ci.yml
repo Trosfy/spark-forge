@@ -36,6 +36,9 @@ jobs:
       - name: FLUX 3 Klein graph contract
         run: python3 plugins/forge/tests/test_graphs_klein.py -v
 
+      - name: audio graph contracts
+        run: python3 plugins/forge/tests/test_graphs_audio.py -v
+
       - name: python compile setup tools
         run: python3 -m py_compile setup/*.py
 
