@@ -54,3 +54,7 @@ on the output path — don't publish automatically (it pushes bytes to the cloud
   `scripts/model_registry.py`. See `references/comfyui-graph.md`.
 - Quality default: prefer base steps over speed LoRAs — see `references/quality-policy.md`.
 - Graph internals: `references/comfyui-graph.md`. Runtime gotchas: `references/spark-notes.md`.
+- Model practices: `references/image-practices.md` holds the rules for a picture that goes into a product (size,
+  seeds, the licence, the record of what made a file) and what was measured for each model. Read it before you plan a batch of jobs.
+- Techniques build on this skill, name no model and live in other plugins. The first is
+  `/game-assets:layered-background`: one picture becomes parallax layers for a 2D scene.
