@@ -88,7 +88,7 @@ class FakeBackend(Backend):
         self._raise_scripted_failure("mode_status")
         if not self.mode_supported:
             return ModeResult.unsupported()
-        return ModeResult(ModeOutcome.REPORTED, {"phase": "ready"})
+        return ModeResult(ModeOutcome.REPORTED, {"state": "on"})
 
     def mode_set(self, switch: ModeSwitch) -> ModeResult:
         self._raise_scripted_failure("mode_set")

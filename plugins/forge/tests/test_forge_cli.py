@@ -382,7 +382,7 @@ class ModeCommandTest(unittest.TestCase):
         status = run_cli(["mode", "status"], backend=backend)
         switched_on = run_cli(["mode", "on"], backend=backend)
         switched_off = run_cli(["mode", "off"], backend=backend)
-        self.assertEqual(status.result, {"outcome": "reported", "view": {"phase": "ready"}})
+        self.assertEqual(status.result, {"outcome": "reported", "view": {"state": "on"}})
         self.assertEqual(switched_on.result, {"outcome": "accepted", "view": {"desired": "on"}})
         self.assertEqual(switched_off.result, {"outcome": "accepted", "view": {"desired": "off"}})
         self.assertEqual({run.exit_code for run in (status, switched_on, switched_off)}, {0})
