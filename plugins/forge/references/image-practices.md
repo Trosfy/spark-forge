@@ -8,6 +8,11 @@ background skill of the game-assets plugin (`/game-assets:layered-background`).
 Every statement comes from recorded jobs. Where no job measured a thing, the model's section says "not measured"
 and gives no advice.
 
+The commands in this file belong to the `forge` client of this plugin (`bin/forge`): `forge image`,
+`forge job status`, `forge artifact get` and `forge capabilities`. The direct script `scripts/gen_image.py` has no
+licence check, no job id and no artifact fetch. With the script, read the licence record yourself, and take the
+SHA-256 of the output file.
+
 ## Rules for every model
 
 1. Read the model's name, quant and weights file from the model profile (`models/<name>.json`) or from the job
@@ -16,6 +21,7 @@ and gives no advice.
 2. Check the licence before the first job. `forge image` refuses a model whose weights are not cleared for
    commercial use unless you pass `--allow-non-commercial`. Pass it only when the use is non-commercial. Read the
    `licence` object in the result, because it holds the conditions. Use `--commercial-safe` to refuse such a model.
+   `forge capabilities` shows for every model whether its weights are cleared and whether the record is verified.
 3. Ask for a size that the model and the backend accept. Get the product's size by a crop and a scale on the CPU.
    Do not ask the model for the product's size when that size is outside the accepted ones.
 4. Give every job an explicit seed and a label. Generate a few seeds, put the results on one contact sheet and
@@ -49,7 +55,7 @@ Keep one JSON file beside the source picture. It holds, at least:
     }
 
 List every job, also the seeds that you did not choose. Write the file from the job results with a script. A
-record that a person types goes wrong (rule 1).
+record that a person types goes wrong (rule 1). The direct script gives no job id: leave that field out.
 
 ## FLUX 3 Image Klein (`flux3-klein`, quant `bf16`)
 
@@ -58,7 +64,7 @@ Measured on 12 recorded jobs: 4 wide scene pictures and 8 pictures of a dark sha
 | Subject | What the jobs showed |
 |---|---|
 | Settings | The profile's defaults: 16 steps, cfg 1.0, sampler `euler`, scheduler `simple`. No job changed them. |
-| Size | Every job ran at 1248x832. The backend accepted only 1248x832, 832x1248 and 1024x1024 for this model, so a 10:3 picture could not be requested. |
+| Size | Every job ran at 1248x832 through the `forge` client on a managed serving backend. That backend accepted only 1248x832, 832x1248 and 1024x1024 for this model, so a 10:3 picture could not be requested. The direct script takes any width and height, and no job measured another size. |
 | Wide picture | A 374 px high window of the 1248x832 picture, scaled 3.08 times with Lanczos to 3840x1152, was the source of a shipped background. Its sharpness against a picture generated at full size is not measured. |
 | Time | 19 s for the first job after the weights loaded, about 12 s for each later job. |
 | Memory | Available memory fell by about 20 GiB at the first job (88.0 to 68.4 GiB) and stayed near 68 GiB. |
@@ -67,7 +73,7 @@ Measured on 12 recorded jobs: 4 wide scene pictures and 8 pictures of a dark sha
 | Flat ground | 8 prompts asked for a near-black shape and said "the rest of the picture is an empty, plain, flat pale grey-white background". In 8 pictures of 8 the ground was flat enough for a brightness threshold to cut the shape out. |
 | Picture edges | The chosen picture had a pale vertical strip at each bottom corner. The strip was about 90 px wide after the scale, so about 29 px in the generated picture. A shape that the prompt put along one edge also ran into the left and right borders. Inspect the borders of a picture before you use it. |
 | Negative prompt | None. The model runs at a fixed cfg. |
-| Licence | The client's record (`forge/licences.json`) marks the weights as not cleared for commercial use, so every job passed `--allow-non-commercial`. The pictures keep that limit until the licence is cleared. |
+| Licence | The client's record (`forge/licences.json`) marks the weights as not cleared for commercial use, so every job passed `--allow-non-commercial`. The licence text allows commercial use of outputs only under a condition on the user's revenue, and the tool cannot check that condition. Unless you checked it yourself, a product that is sold needs a model with a cleared licence, or a licence from the model's maker. This is a reading of the text, not legal advice. |
 
 Not measured for this model:
 
