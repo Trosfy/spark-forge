@@ -1,13 +1,13 @@
 # Layered background method: numbers, code and checks
 
-The values of one build: a view of 1920x1080, a world 3840 px wide, six layers and eight foreground pieces. The
+The values of one build: a view of 1920x1080, a level 3840 px wide, six layers and eight foreground pieces. The
 first build passed 58 of 58 measured rows. Three more rules came later from faults seen on the screen (rules 10
 to 12 below). Another scene needs its own layer table. The steps and the limits carry over.
 
 ## Contents
 
 1. Sizes and movement
-2. A layer table that passed
+2. A layer table: the rule that makes one, and the measured table
 3. Prompt structure
 4. Environment for the CPU steps
 5. Code for the cut, the fill and the foreground
@@ -17,21 +17,66 @@ to 12 below). Another scene needs its own layer table. The steps and the limits 
 
 ## 1. Sizes and movement
 
-| Thing | Value in the build | Rule |
-|---|---|---|
-| Master | 3840x1152 | world width by view height plus 36 px above and below, against a camera offset of at most 12 px |
-| Layer width | 2061, 2176, 2407, 2791, 3290 px for factors 0.04 to 0.68 | `ceil(view_w * (1 + f)) + 64` for a world twice as wide as the view. In general `view_w + f * (world_w - view_w) + 64`. Only the first form was built. |
-| Nearest layer | 3904 px | master width plus a mirrored strip of 32 px at each end |
-| Texture side | at most 4096 px | the build's limit for one texture |
-| Position | whole pixels | layer root x = `round(c * (1 - f))` for camera centre `c`. The layer's picture sits at `round(view_w * f - W / 2)` inside it. One rounding rule for every layer. |
-| Reach | 420 px | how far a pan can uncover a layer behind the edge of a nearer one. In the build: `960 * (1 - 0.68)` rounded up, plus slack, and one value for every layer |
+Symbols: `V` is the view width and `L` the level width. `H = (L - V) / 2` is half of the camera's travel. `f` is
+a layer's factor and `W` its width. `c` is the camera's centre, which runs from `V / 2` to `L - V / 2`. The build
+had V 1920 and L 3840, so H 960. The last column shows the rule for a level three times the view. Nobody built it.
+
+| Thing | Rule | In the build (L 3840) | For L 5760 |
+|---|---|---|---|
+| Layer width | `W = ceil(V + f * (L - V)) + 64` | 2061, 2176, 2407, 2791, 3290 for f 0.04, 0.10, 0.22, 0.42, 0.68 | 2138, 2368, 2829, 3597, 4596 |
+| Master | `V + f_near * (L - V)` wide, where `f_near` is the factor of the nearest generated layer. View height plus 36 px above and below, against a camera offset of at most 12 px | 3840x1152 (f_near 1) | 5760x1152 for f_near 1 |
+| Nearest layer | the master plus a mirrored strip of 32 px at each end | 3904 | 5824 |
+| Every other layer | a centre crop of the master, from column `(master_w - W) // 2` | | |
+| Layer root | `x = round(c * (1 - f))`, one rounding rule for every layer | | |
+| Picture inside its root | `x = round(L * f / 2 - W / 2)` | f 0.42, W 2791: -589 | f 0.42, W 3597: -589 |
+| Camera places for the checks | `V / 2`, `L / 2`, `L - V / 2` | 960, 1920, 2880 | 960, 2880, 4800 |
+| Window in the generated picture | the full width and `master_h * picture_w / master_w` rows, then a scale of `master_w / picture_w` | 374 rows of a 1248x832 picture, scale 3.08 | 250 rows, scale 4.6: softer, and not measured |
 
 At the middle of the camera's travel every layer shows its centre column at the centre of the screen.
 
-## 2. A layer table that passed
+Texture limit. No layer file may be wider than the largest texture of the target. 4096 px is a safe limit for a
+browser, and the build used it. At L 5760 the layers with factors 0.68 and 1 are over it. Two ways out exist,
+and neither was built:
 
-Each farther layer is about 8 to 10 L* lighter and about 8 degrees cooler in hue. It is 0.05 less saturated, and
-its range is about 3 L* narrower. Bake the grade and the blur into the layer's file.
+- Give the nearest generated layer a lower factor: `f <= (limit - 64 - V) / (L - V)`, which is 0.55 here. The
+  play plane then gets its backing from the product's own pieces.
+- Cut the layer's file into tiles of at most the limit, and draw the tiles side by side under one layer root.
+
+Ends of the level. A layer other than the nearest is a centre crop, so it never shows the outer parts of the
+master. The walls at the master's two ends appear only in the layers that are nearly as wide as the master. At
+an end of the level a far layer shows the master's columns near `(master_w - W) / 2` or `(master_w + W) / 2`.
+Compose the far planes so that they read well across the middle of the picture.
+
+Reach. Inside the reach a layer shows its own filled continuation behind the edge of a nearer layer. Beyond
+the reach the farther layers show. The farthest layer is opaque, so no pan shows a hole at any reach. The build
+used 420 px for every layer: `H` times the factor gap of its two nearest layers (0.32) is 307 px, plus slack.
+For another level, take `H` times the largest factor gap between two neighbouring layers, plus slack. A larger
+reach means a larger filled zone. Only 420 px was measured.
+
+Pixel values. The blur, median, dilate, feather and seam values of this file are screen pixels. They stay when
+the level width changes. The corner values (the box of 112 px, the check columns 32 to 208) follow the
+scale of the generated picture, which was 3.08 in the build.
+
+## 2. A layer table
+
+### The rule that makes a table
+
+For any count of layers, from far to near. The six-layer table below is measured. A table of another count
+follows from this rule and is not measured.
+
+| Value | Rule | In the measured table |
+|---|---|---|
+| Factor | The farthest layer is nearly fixed. Each nearer layer has 1.5 to 2.5 times the factor of the layer behind it, with the larger ratios far away. A layer that backs the play plane has 1. | 0.04, 0.10, 0.22, 0.42, 0.68, 1.00 |
+| Mean L* | The farthest layer takes the lightness of the scene's air, the nearest that of its dark shapes. Each nearer layer is 6 to 10 L* darker. | 58, 48, 38, 29, 21, 15 |
+| L* range | p5 lies 11 to 14 L* below the mean and p95 lies 17 to 18 above it. The range does not narrow with distance. | 28 to 32 L* wide in every layer |
+| Saturation cap | 0.05 more for each nearer layer | 0.25 to 0.50 |
+| Blur sigma | 0 for the nearest layer. Each farther layer has about 1.5 to 2 times the blur of the layer before it. | 0, 0.75, 1.5, 2.5, 4, 6 px |
+| Hue windows | Far layers take the hue of the air. Near layers take the hues of the materials. A window is 15 to 35 degrees wide, and a layer has one to three windows. | see the table |
+
+The rule far = lighter assumes air that is lighter than the near shapes: mist, haze or a lit sky. The build
+had that. A scheme with dark air is not measured. Bake the grade and the blur into the layer's file.
+
+### The measured table of six layers
 
 | Layer | Factor | Mean L* (within 4) | L* p5 to p95 | Hue windows (degrees) | Max HSV saturation | Blur sigma (px) |
 |---|---|---|---|---|---|---|
@@ -131,10 +176,11 @@ Then:
 
 1. Crop the rows that hold the shape, and scale them to the piece's size.
 2. Blur the alpha with sigma 2. Set every colour pixel to the darkest colour of the palette.
-3. Multiply the alpha by an envelope. The envelope is 1 in the middle and falls to 0 over the outer 30% of the
-   width at each end. The last 6 columns at each end are empty.
-4. Bend the envelope's depth with smooth noise, by up to 14% of the height. The outline then reads as growth
-   and not as a cut.
+3. Multiply the alpha by an envelope. Along the width the envelope is 1 in the middle and falls to 0 over the
+   outer 30% at each end. The last 6 columns at each end are empty.
+4. From the anchored edge the envelope reaches a depth that changes along the width. Smooth noise moves that
+   depth by up to 14% of the height, and frays the outline. The outline then reads as growth and not as a cut.
+5. The envelope always falls to 0 over the last 7% of the height on the piece's free side.
 
 Corner repair of the nearest layer, before the grade:
 
@@ -169,12 +215,12 @@ within 0.8 L* and both percentiles are inside the row by 1 L*.
 | 2 | saturation p95 | at most the cap |
 | 2 | variance of the Laplacian of L* | lower than that of the next nearer layer |
 | 3 | along alpha edges (0.05 to 0.95), L* of the layer minus L* of what lies behind, p99 | at most 10 |
-| 4 | lowest alpha of the composite inside the view, at camera centres 960, 1920 and 2880, each also 12 px left and right | at least 0.999. The farthest layer alone passes the same rule. |
+| 4 | lowest alpha of the composite inside the view, at the three camera places of section 1 (960, 1920 and 2880 in the build), each also 12 px left and right | at least 0.999. The farthest layer alone passes the same rule. |
 | 5 | median tilt of the edges within 5 degrees of vertical | at most 2 degrees |
 | 5 | row of the horizon (the steepest fall of L* below the bright far opening) | within 40 rows of the target row |
 | 6 | play rows of the two nearest layers: L* p95, and the largest standard deviation of L* in a 64x64 window | at most 38, at most 10 |
 | 8 | pixels of the scene's accent light in a layer: highest L*, and p95 of the colour distance (dE76) to the accent colour | at most 58, at most 12. No layer of the build held such pixels, so this rule measured no value. |
-| 10 | each foreground piece: highest alpha in the left and right edge columns, and in the edge row that lies inside the view | at most 8 of 255 |
+| 10 | each foreground piece: highest alpha in its first and its last column, and in the last row of its free side (the bottom row of a piece that hangs, the top row of a piece that rises) | at most 8 of 255 |
 | 11 | the four far layers: largest one-row step of L* that 64 neighbouring columns share | at most 2.0 |
 | 12 | nearest layer, bottom 150 rows: mean L* of columns 32 to 112 from each end minus that of columns 128 to 208 | at most 6 |
 

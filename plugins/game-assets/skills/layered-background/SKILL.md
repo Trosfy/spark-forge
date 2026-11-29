@@ -20,20 +20,20 @@ check limits for the steps below are in `references/method.md` beside this file.
 | Part of the look | What to ask for, and why |
 |---|---|
 | Camera | Side-on at eye level, level horizon, straight verticals, a wide frame. A tilted or high camera gives depth that a pan cannot explain. Put the horizon on one fixed row of the view. |
-| Depth planes | Large shapes that each sit in one plane: far columns, middle shelves, near walls. The cut follows depth, so a shape that runs from near to far is split, and its parts then move at different speeds. |
+| Depth planes | Large shapes that each sit in one plane: far columns, middle shelves, near walls. The cut follows depth, so a shape that runs from near to far is split, and its parts then move at different speeds. A single bright shape such as a moon or a lamp goes whole into one plane, best the farthest, and away from every depth edge. |
 | Air between planes | Each farther plane is lighter, cooler, less saturated and softer. This is what makes the planes read as distance when they slide. Mist, light shafts and dust between the planes belong to the engine, not to the picture. |
-| Sides and centre | Dark walls at the far left and right, an open centre. Each end of the world then shows a wall, and the nearest layer repeats that wall in a mirrored strip. |
+| Sides and centre | Dark walls at the far left and right, an open centre. Each end of the level then shows a wall, and the nearest layer repeats that wall in a mirrored strip. |
 | Empty stage | No creature, person, writing, frame or signature. Actors come from the product. Behind the rows where play happens the two nearest layers stay dark and calm, so the actors read. |
 | Foreground silhouettes | Near-black shapes that hang from the top edge or rise from the bottom edge, in front of the play plane. They move faster than the play plane. Each one thins to nothing at both ends. |
 | Movement | Each layer has a factor from 0 (fixed on the screen) to 1 (moves with the play plane). A foreground piece has a factor above 1. Layers sit on whole pixels by one rounding rule, so two layers never slide against each other by a part of a pixel. |
 
 ## 2. Decide before you generate
 
-1. The view size, the world width and the camera's travel. They give each layer's width.
+1. View size, level width and camera travel. They give each layer's width, which the target's texture limit caps.
 2. A layer table: factor, target lightness, hue windows, saturation cap and blur for each layer. The method
-   file has one that passed its checks. Keep the table in a file of the product. Every later step reads it.
+   file has the rule that makes one, and a measured table of six. Keep yours in a file of the product.
 3. The rows of the view where play happens.
-4. The licence of the model that you plan to use. The image skill's practices say how to check it.
+4. The model's licence. The image skill's practices say how to check it and what a product that is sold needs.
 
 ## 3. Steps
 
