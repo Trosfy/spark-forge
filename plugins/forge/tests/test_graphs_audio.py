@@ -7,9 +7,18 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import graph_util  # noqa: E402
 import model_registry  # noqa: E402
 
 SEED = 2 ** 63 + 5
+
+
+def peak_tail(decode, merge, volume):
+    """The peak limit of the contract: the decode merged with itself by mean, then lowered by 2 dB."""
+    return {merge: {"class_type": "AudioMerge", "inputs": {"audio1": [decode, 0], "audio2": [decode, 0],
+                                                            "merge_method": "mean"}},
+            volume: {"class_type": "AudioAdjustVolume", "inputs": {"audio": [merge, 0], "volume": -2}}}
+
 OTHER_SEED = 12345
 
 ACE_STEP = {
@@ -26,7 +35,8 @@ ACE_STEP = {
         "model": ["4", 0], "positive": ["2", 0], "negative": ["3", 0], "latent_image": ["5", 0],
         "seed": SEED, "steps": 8, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
     "7": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
-    "8": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["7", 0], "quality": "V0"}},
+    **peak_tail("7", "9", "10"),
+    "8": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["10", 0], "quality": "V0"}},
 }
 
 STABLE_AUDIO_3 = {
@@ -40,7 +50,8 @@ STABLE_AUDIO_3 = {
         "model": ["1", 0], "positive": ["3", 0], "negative": ["4", 0], "latent_image": ["5", 0],
         "seed": SEED, "steps": 8, "cfg": 1.0, "sampler_name": "lcm", "scheduler": "simple", "denoise": 1.0}},
     "7": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
-    "8": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["7", 0], "quality": "V0"}},
+    **peak_tail("7", "9", "10"),
+    "8": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["10", 0], "quality": "V0"}},
 }
 
 MINIMAX = {
@@ -60,7 +71,8 @@ MINIMAX = {
         "seed": SEED, "steps": 30, "cfg": 1.7, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
     "8": {"class_type": "VAEDecodeAudioTiled", "inputs": {
         "samples": ["7", 0], "vae": ["3", 0], "tile_size": 1536, "overlap": 64}},
-    "9": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["8", 0], "quality": "V0"}},
+    **peak_tail("8", "10", "11"),
+    "9": {"class_type": "SaveAudioMP3", "inputs": {"filename_prefix": "forge/test", "audio": ["11", 0], "quality": "V0"}},
 }
 
 
@@ -149,6 +161,25 @@ class AudioGraphTests(unittest.TestCase):
             classes = [node["class_type"] for node in build("minimax-music-3", quant, "x").values()]
             self.assertIn("VAEDecodeAudioTiled", classes)
             self.assertNotIn("VAEDecodeAudio", classes)
+
+    def test_the_peak_limit_merges_the_signal_with_itself_by_mean_and_lowers_it_by_the_named_headroom(self):
+        self.assertEqual(graph_util.PEAK_HEADROOM_DB, -2)
+        self.assertEqual(graph_util.peak_limit(["7", 0], "9", "10"), peak_tail("7", "9", "10"))
+
+    def test_every_mp3_graph_saves_only_the_peak_limited_decode(self):
+        tails = {("ace-step-1.5", "turbo-aio"): ("7", "VAEDecodeAudio", "9", "10", "8"),
+                 ("stable-audio-3-small-sfx", "fp32"): ("7", "VAEDecodeAudio", "9", "10", "8")}
+        tails.update({("minimax-music-3", quant): ("8", "VAEDecodeAudioTiled", "10", "11", "9")
+                      for quant in ("int8", "fp16-dit", "reference")})
+        for (name, quant), (decode, decoder, merge, volume, save) in tails.items():
+            with self.subTest(pair=f"{name}/{quant}"):
+                graph = build(name, quant, "a calm tune")
+                self.assertEqual(graph[decode]["class_type"], decoder)
+                self.assertEqual({k: graph[k] for k in (merge, volume)}, peak_tail(decode, merge, volume))
+                self.assertEqual(graph[save]["class_type"], "SaveAudioMP3")
+                self.assertEqual(graph[save]["inputs"]["audio"], [volume, 0])
+                readers = [k for k, node in graph.items() if [decode, 0] in node["inputs"].values()]
+                self.assertEqual(readers, [merge], "only the peak limit reads the decode")
 
     def test_audio_families_are_audio(self):
         for name in ("ace-step-1.5", "stable-audio-3-small-sfx", "minimax-music-3"):

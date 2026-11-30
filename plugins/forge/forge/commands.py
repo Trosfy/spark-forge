@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import argparse
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Container, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from forge import audio_requests, licences, models, reference_images
+from forge import audio_requests, licences, mesh_requests, models, reference_images, speech_requests
 from forge.backend import (
     ArtifactFetchRequest,
     Backend,
@@ -48,7 +48,15 @@ def run_capabilities(context: CommandContext, parsed_arguments: argparse.Namespa
             *(_model_listing(model, IMAGE_MODALITY, licence_records) for model in capabilities.models),
             *(
                 _model_listing(model, AUDIO_MODALITY, licence_records)
-                for model in _audio_models()
+                for model in _models_of_modality(AUDIO_MODALITY, audio_requests.AUDIO_LIMITS)
+            ),
+            *(
+                _model_listing(model, mesh_requests.MESH_MODALITY, licence_records)
+                for model in _models_of_modality(mesh_requests.MESH_MODALITY)
+            ),
+            *(
+                _model_listing(model, speech_requests.SPEECH_MODALITY, licence_records)
+                for model in _models_of_modality(speech_requests.SPEECH_MODALITY, speech_requests.SPEECH_LIMITS)
             ),
         ],
     }
@@ -203,12 +211,12 @@ def _model_listing(
     }
 
 
-def _audio_models() -> list[ImageModel]:
-    """The audio models the `audio` command accepts, in the shape of the image listing."""
+def _models_of_modality(modality: str, accepted_names: Container[str] | None = None) -> list[ImageModel]:
+    """The profiles of one modality in the shape of the image listing, limited to accepted_names when given."""
     listed = []
     for name in model_registry.available():
         profile = models.load_profile(name)
-        if model_registry.modality_of(profile) == AUDIO_MODALITY and name in audio_requests.AUDIO_LIMITS:
+        if model_registry.modality_of(profile) == modality and (accepted_names is None or name in accepted_names):
             listed.append(
                 ImageModel(
                     name=name,

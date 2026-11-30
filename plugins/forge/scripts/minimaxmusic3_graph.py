@@ -1,6 +1,8 @@
 # Builds the MiniMax Music 3 text-to-music ComfyUI graph. The template's seed node is a
 # frontend node, so the seed goes into both the text encoder and the sampler. The decode
-# is always the tiled one: an untiled decode of a long song does not fit in memory.
+# is always the tiled one: an untiled decode of a long song does not fit in memory. A peak limit sits between the
+# decode and the MP3 save.
+import graph_util
 
 
 def build(prompt, seed, prefix, params):
@@ -21,6 +23,7 @@ def build(prompt, seed, prefix, params):
         "8": {"class_type": "VAEDecodeAudioTiled", "inputs": {
             "samples": ["7", 0], "vae": ["3", 0],
             "tile_size": params["tile_size"], "overlap": params["overlap"]}},
+        **graph_util.peak_limit(["8", 0], "10", "11"),
         "9": {"class_type": "SaveAudioMP3", "inputs": {
-            "filename_prefix": prefix, "audio": ["8", 0], "quality": params.get("quality", "V0")}},
+            "filename_prefix": prefix, "audio": ["11", 0], "quality": params.get("quality", "V0")}},
     }

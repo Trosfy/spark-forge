@@ -1,5 +1,7 @@
 # Builds the Stable Audio 3 Small-SFX text-to-audio ComfyUI graph: the medium template
-# without its prompt upsampler. `prompt` goes straight to the positive text encode.
+# without its prompt upsampler. `prompt` goes straight to the positive text encode. A peak limit sits between the
+# decode and the MP3 save.
+import graph_util
 
 
 def build(prompt, seed, prefix, params):
@@ -15,6 +17,7 @@ def build(prompt, seed, prefix, params):
             "seed": seed, "steps": params["steps"], "cfg": params["cfg"],
             "sampler_name": params["sampler"], "scheduler": params["scheduler"], "denoise": 1.0}},
         "7": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
+        **graph_util.peak_limit(["7", 0], "9", "10"),
         "8": {"class_type": "SaveAudioMP3", "inputs": {
-            "filename_prefix": prefix, "audio": ["7", 0], "quality": params.get("quality", "V0")}},
+            "filename_prefix": prefix, "audio": ["10", 0], "quality": params.get("quality", "V0")}},
     }

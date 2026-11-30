@@ -93,6 +93,27 @@ class AudioJobRequest:
 
 
 @dataclass(frozen=True)
+class SpeechJobRequest:
+    """A text-to-speech request; None for the voice means the first voice of the model."""
+
+    model: str
+    quant: str | None
+    text: str
+    seed: int
+    voice: str | None = None
+
+
+@dataclass(frozen=True)
+class MeshJobRequest:
+    """An image-to-3D request: one reference image and a seed."""
+
+    model: str
+    quant: str | None
+    reference_image: Path
+    seed: int
+
+
+@dataclass(frozen=True)
 class SubmittedJob:
     job_id: str
     state: JobState

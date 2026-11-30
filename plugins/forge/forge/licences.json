@@ -53,12 +53,30 @@
     "verified": false,
     "verified_on": null
   },
+  "ming-3.0-tts-0.5b": {
+    "weights_licence": "MIT for the Ming-3.0-tts-0.5B weights and code, and for the ComfyUI-Ming-3-tts node pack",
+    "source": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B/blob/main/LICENSE",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "The LICENSE file of inclusionAI/Ming-3.0-tts-0.5B is the MIT License, Copyright (c) 2025 inclusionAI, and its model card states MIT. The node pack Saganaki22/ComfyUI-Ming-3-tts (read at commit 1b154ead25d22bea6457f79cee26ed80afb45052) has the same MIT LICENSE. Its NOTICE.md says that its code is adapted from inclusionAI/Ming-3.0-tts under MIT, with Ant Group and Meta Platforms notices upstream, and that its recurrence follows the MIT-licensed flash-linear-attention reference equations. MIT places no restriction on using output. The model card says that the built-in voices are provided for research and legitimate creative use. It asks users not to use them to impersonate a real person without consent, to deceive, or for any illegal purpose. This is a reading of the texts, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
+  },
   "minimax-music-3": {
     "weights_licence": "MiniMax-Music3 Community License",
     "source": "https://huggingface.co/MiniMaxAI/MiniMax-Music3/blob/main/LICENSE",
     "weights_commercial_use": false,
     "outputs_commercial_use": false,
     "outputs_note": "The licence grants an MIT-style permission to use the software and weights, with conditions. Section 3.1: a commercial product or service that uses the model must prominently display \"MiniMax-Music3\" in its user interface. Section 3.2: written authorisation from MiniMax is needed above US$20,000,000 aggregate yearly revenue. Section 4: a product or service that lets third parties generate outputs needs safeguards against uses and outputs that violate the licence. Section 2 and Exhibit A bind every use to the Acceptable Use Policy, which includes disclosing machine-generated content in a public environment and bars military use. The licence names no separate terms for outputs. Recorded as not commercial because this tool cannot check the display duty, the revenue limit or the safeguards. The Comfy-Org repack tags itself Apache-2.0, and the upstream licence governs. This is a reading of the text, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
+  },
+  "pixal3d": {
+    "weights_licence": "MIT for the Pixal3D weights and code, and the DINOv3 License for the DINOv3 vision encoder that the graph loads",
+    "source": "https://github.com/TencentARC/Pixal3D/blob/master/LICENSE",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "The upstream LICENSE file is the MIT License, Copyright (c) 2026 Tencent, and the model card of TencentARC/Pixal3D states MIT. MIT places no restriction on using output. The NOTICE file defines Pixal3D as the code, parameters, weights and documentation that Tencent released under the MIT License. It lists DINOv2 (Apache-2.0), TRELLIS.2, Direct3D-S2 and MoGe (MIT) as third-party components that keep their own licences. It also gives responsible-use guidance and says that the guidance does not change the licence terms. The guidance asks users not to make non-consensual sexual content, sexualized depictions of real people, content that involves minors, harassment, impersonation or privacy-violating applications. The model card sets extra_gated_eu_disallowed to true. The MIT text has no territory limit, so check that setting before use in the EU. The graph also loads a DINOv3 vision encoder, which Meta distributes under its own licence. The DINOv3 License (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md, last updated 2025-08-19) forbids use for activities that the International Traffic in Arms Regulations cover, and for end uses that trade controls prohibit, including military or warfare purposes, nuclear industries or applications, espionage, and the development or use of guns or illegal weapons. It also requires a copy of the licence with any redistribution of the encoder and an acknowledgement in published research that uses it. The graph also loads MoGe, whose upstream LICENSE file holds the MIT License of Microsoft Corporation and the text of the Apache License 2.0. It loads the BiRefNet background remover too, whose upstream LICENSE is the MIT License, Copyright (c) 2024 ZhengPeng. This is a reading of the texts, not legal advice.",
     "verified": true,
     "verified_on": "2026-11-29"
   },
@@ -79,6 +97,15 @@
     "outputs_note": "Condition 1, Stability AI Community License. The public text at https://stability.ai/community-license-agreement (dated 2024-07-05) allows commercial use only below US$1,000,000 annual revenue, requires registration with Stability AI for a commercial purpose, and requires \"Powered by Stability AI\" on a related website, interface or document. Condition 2, Gemma Terms of Use. The model repository redistributes the T5Gemma encoder under https://ai.google.dev/gemma/terms and its access prompt binds the user to the use restrictions in section 3.2 of those terms. Recorded as not commercial because this tool cannot check the revenue limit, the registration or the display duty. Not verified: the model repository is gated and answered 401, so LICENSE.md and LICENSE_GEMMA.md of the repository were not read. The terms above come from the public Stability AI page, the public Gemma page and the access prompt in the repository metadata. Re-read the repository files before a commercial use. This is a reading of the text, not legal advice.",
     "verified": false,
     "verified_on": null
+  },
+  "trellis-2": {
+    "weights_licence": "MIT for the TRELLIS.2 weights and code, and the DINOv3 License for the DINOv3 vision encoder that the graph loads",
+    "source": "https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE",
+    "weights_commercial_use": true,
+    "outputs_commercial_use": true,
+    "outputs_note": "The upstream LICENSE file is the MIT License, Copyright (c) Microsoft Corporation, and the model card of microsoft/TRELLIS.2-4B states MIT. MIT places no restriction on using output. The graph also loads a DINOv3 vision encoder, which Meta distributes under its own licence. The DINOv3 License (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md, last updated 2025-08-19) forbids use for activities that the International Traffic in Arms Regulations cover, and for end uses that trade controls prohibit, including military or warfare purposes, nuclear industries or applications, espionage, and the development or use of guns or illegal weapons. It also requires a copy of the licence with any redistribution of the encoder and an acknowledgement in published research that uses it. The graph also loads the BiRefNet background remover, whose upstream LICENSE is the MIT License, Copyright (c) 2024 ZhengPeng. This is a reading of the texts, not legal advice.",
+    "verified": true,
+    "verified_on": "2026-11-29"
   },
   "wan2.2-i2v-14b": {
     "weights_licence": "Apache-2.0",

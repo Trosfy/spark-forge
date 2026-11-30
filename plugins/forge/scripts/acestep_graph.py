@@ -1,7 +1,9 @@
 # Builds the ACE-Step 1.5 (AIO checkpoint) text-to-music ComfyUI graph.
 # Verified against the official audio_ace_step_1_5_checkpoint template. The 1.5 text encoder
 # is autoregressive (generate_audio_codes) with music-theory + LM sampling params; here
-# `prompt` is the style "tags", and params carries lyrics/duration and the rest.
+# `prompt` is the style "tags", and params carries lyrics/duration and the rest. A peak limit sits between the
+# decode and the MP3 save.
+import graph_util
 
 
 def build(prompt, seed, prefix, params):
@@ -33,6 +35,7 @@ def build(prompt, seed, prefix, params):
             "sampler_name": params.get("sampler", "euler"), "scheduler": params.get("scheduler", "simple"),
             "denoise": 1.0}},
         "7": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["6", 0], "vae": ["1", 2]}},
+        **graph_util.peak_limit(["7", 0], "9", "10"),
         "8": {"class_type": "SaveAudioMP3", "inputs": {
-            "filename_prefix": prefix, "audio": ["7", 0], "quality": params.get("quality", "V0")}},
+            "filename_prefix": prefix, "audio": ["10", 0], "quality": params.get("quality", "V0")}},
     }

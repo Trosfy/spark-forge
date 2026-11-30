@@ -78,7 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-COMMAND_MODULES = ("forge.cli_mode", "forge.cli_job", "forge.cli_audio")
+COMMAND_MODULES = ("forge.cli_mode", "forge.cli_job", "forge.cli_audio", "forge.cli_mesh", "forge.cli_speech")
 
 
 def _register_command_modules(command_parsers: Any) -> None:

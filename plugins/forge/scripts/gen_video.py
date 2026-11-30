@@ -46,10 +46,11 @@ def main():
         ap.error("--prompt and --seed are required")
 
     cfg = forge_config.load()
-    profile = model_registry.load_profile(args.model or cfg["FORGE_VIDEO_MODEL"])
+    model_name = args.model or cfg["FORGE_VIDEO_MODEL"]
+    profile = model_registry.load_profile(model_name)
     mod = model_registry.modality_of(profile)
     if mod != "video":
-        raise SystemExit(f"'{args.model}' is a {mod} model — use gen_{mod}.py")
+        raise SystemExit(model_registry.wrong_modality_message(model_name, mod))
     # start-image requirement is FAMILY-specific: wan_video (i2v-14b) hard-wires a LoadImage
     # node into its graph, while wan_ti2v and hunyuan_video build text-to-video graphs when
     # start_image is omitted (their graphs add the LoadImage branch conditionally). The old

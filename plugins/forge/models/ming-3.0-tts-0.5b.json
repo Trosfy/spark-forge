@@ -1,0 +1,15 @@
+{
+  "family": "ming3_tts",
+  "model_folder": "Ming-3.0-tts-0.5b",
+  "voices": ["US_James", "UK_Charlotte"],
+  "cfg": 2.0,
+  "flow_steps": 10,
+  "sigma": 0.25,
+  "temperature": 0.0,
+  "max_steps": 250,
+  "trim": true,
+  "default_quant": "bf16",
+  "quants": {
+    "bf16": {"resident_gb": 11}
+  }
+}

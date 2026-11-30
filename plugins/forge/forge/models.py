@@ -70,11 +70,11 @@ def resolve_image_model(model_name: str, quant_name: str | None) -> ResolvedImag
             {"modality": modality},
         )
     return ResolvedImageModel(
-        name=model_name, quant=_effective_quant(model_name, profile, quant_name), family=profile["family"]
+        name=model_name, quant=effective_quant(model_name, profile, quant_name), family=profile["family"]
     )
 
 
-def _effective_quant(model_name: str, profile: dict[str, Any], quant_name: str | None) -> str | None:
+def effective_quant(model_name: str, profile: dict[str, Any], quant_name: str | None) -> str | None:
     quants = model_registry.quants_of(profile)
     if not quants:
         if quant_name:

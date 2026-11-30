@@ -39,6 +39,12 @@ jobs:
       - name: audio graph contracts
         run: python3 plugins/forge/tests/test_graphs_audio.py -v
 
+      - name: image-to-3D graph contracts
+        run: python3 plugins/forge/tests/test_graphs_3d.py -v
+
+      - name: speech graph contracts
+        run: python3 plugins/forge/tests/test_graphs_speech.py -v
+
       - name: python compile setup tools
         run: python3 -m py_compile setup/*.py
 

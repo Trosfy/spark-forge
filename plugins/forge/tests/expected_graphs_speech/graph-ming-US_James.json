@@ -1,0 +1,40 @@
+{
+ "1": {
+  "class_type": "MingLoadModel",
+  "inputs": {
+   "model": "Ming-3.0-tts-0.5b",
+   "precision": "bf16",
+   "device": "auto",
+   "download_if_missing": false
+  }
+ },
+ "2": {
+  "class_type": "MingGenerate",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "text": "__serving_prompt__",
+   "task": "ip",
+   "task.voice": "US_James",
+   "seed": "__serving_seed__",
+   "cfg": 2.0,
+   "flow_steps": 10,
+   "sigma": 0.25,
+   "temperature": 0.0,
+   "max_steps": 250,
+   "trim": true
+  }
+ },
+ "3": {
+  "class_type": "SaveAudio",
+  "inputs": {
+   "audio": [
+    "2",
+    0
+   ],
+   "filename_prefix": "__serving_output__"
+  }
+ }
+}
