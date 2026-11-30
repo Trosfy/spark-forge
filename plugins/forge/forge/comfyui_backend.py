@@ -7,7 +7,6 @@ directory; the URL comes from configuration alone.
 from __future__ import annotations
 
 import json
-import mimetypes
 import posixpath
 import urllib.error
 import urllib.parse
@@ -20,7 +19,7 @@ from http.client import HTTPException, IncompleteRead
 from pathlib import Path
 from typing import Any
 
-from forge import artifacts, comfyui_audio, models
+from forge import artifacts, comfyui_audio, comfyui_mesh, comfyui_speech, models
 from forge.backend import (
     ArtifactFetchRequest,
     ArtifactRef,
@@ -31,8 +30,10 @@ from forge.backend import (
     ImageJobRequest,
     JobState,
     JobStatus,
+    MeshJobRequest,
     ModeResult,
     ModeSwitch,
+    SpeechJobRequest,
     SubmittedJob,
 )
 from forge.errors import ErrorCode, ForgeError
@@ -50,7 +51,6 @@ MAX_FAILURE_SUMMARY_CHARS = 2000
 OUTPUT_FILENAME_PREFIX = "forge/image/image"
 OUTPUT_FILE_TYPE = "output"
 UPLOAD_FIELD_NAME = "image"
-UNKNOWN_MEDIA_TYPE = "application/octet-stream"
 
 # ComfyUI queue entries are lists [number, prompt_id, ...].
 QUEUE_ENTRY_PROMPT_ID_INDEX = 1
@@ -89,9 +89,13 @@ class ComfyUiBackend(Backend):
             models=models.image_models(),
         )
 
-    def submit(self, request: ImageJobRequest | AudioJobRequest) -> SubmittedJob:
+    def submit(self, request: ImageJobRequest | AudioJobRequest | MeshJobRequest | SpeechJobRequest) -> SubmittedJob:
         if isinstance(request, AudioJobRequest):
             graph = comfyui_audio.build_audio_graph(request)
+        elif isinstance(request, SpeechJobRequest):
+            graph = comfyui_speech.build_speech_graph(request)
+        elif isinstance(request, MeshJobRequest):
+            graph = comfyui_mesh.build_mesh_graph(request, self._upload_reference_image(request.reference_image))
         else:
             uploaded_names = tuple(self._upload_reference_image(path) for path in request.reference_images)
             graph = _build_graph(request, uploaded_names)
@@ -356,7 +360,7 @@ def _artifact_refs(history_entry: Mapping[str, Any]) -> tuple[ArtifactRef, ...]:
                     ArtifactRef(
                         artifact_id=artifact_id,
                         filename=item["filename"],
-                        media_type=mimetypes.guess_type(item["filename"])[0] or UNKNOWN_MEDIA_TYPE,
+                        media_type=artifacts.media_type_of_file(item["filename"]),
                     )
                 )
     return tuple(refs)

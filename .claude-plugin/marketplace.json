@@ -9,9 +9,9 @@
     {
       "name": "forge",
       "source": "./plugins/forge",
-      "description": "Generate images (FLUX.2) and 3D models (Hunyuan3D image-to-3D) locally on a DGX Spark via ComfyUI; publish results to S3/CloudFront.",
+      "description": "Generate images, music, speech, video and 3D models locally on a DGX Spark via ComfyUI; publish results to S3/CloudFront.",
       "category": "generative-ai",
-      "tags": ["image-generation", "image-to-3d", "flux", "comfyui", "dgx-spark"]
+      "tags": ["image-generation", "text-to-speech", "image-to-3d", "flux", "comfyui", "dgx-spark"]
     },
     {
       "name": "forge-setup",

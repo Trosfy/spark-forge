@@ -12,8 +12,11 @@ import flux3klein_graph
 import hunyuan_graph
 import krea2_graph
 import minimaxmusic3_graph
+import ming3_tts_graph
+import pixal3d_graph
 import qwen_image_graph
 import stableaudio3_graph
+import trellis2_graph
 import wan5b_graph
 import wan_graph
 import zimage_graph
@@ -34,19 +37,35 @@ FAMILIES = {
     "wan_video": wan_graph.build,
     "wan_ti2v": wan5b_graph.build,
     "hunyuan_video": hunyuan_graph.build,
+    "trellis2": trellis2_graph.build,
+    "pixal3d": pixal3d_graph.build,
+    "ming3_tts": ming3_tts_graph.build,
 }
 # non-image families, so each CLI handles (and lists) only its own modality
 AUDIO_FAMILIES = {"ace_step", "stable_audio_3", "minimax_music3"}
 VIDEO_FAMILIES = {"wan_video", "wan_ti2v", "hunyuan_video"}
+MESH_FAMILIES = {"trellis2", "pixal3d"}
+# speech families have the modality audio, and only the speech command accepts them
+SPEECH_FAMILIES = {"ming3_tts"}
 
 
 def modality_of(profile):
     family = profile.get("family")
-    if family in AUDIO_FAMILIES:
+    if family in AUDIO_FAMILIES or family in SPEECH_FAMILIES:
         return "audio"
     if family in VIDEO_FAMILIES:
         return "video"
+    if family in MESH_FAMILIES:
+        return "3d"
     return "image"
+
+
+# what runs the profiles of each modality
+GENERATORS = {"image": "gen_image.py", "audio": "gen_audio.py", "video": "gen_video.py", "3d": "the forge mesh command"}
+
+
+def wrong_modality_message(name, modality):
+    return f"'{name}' has modality {modality}, use {GENERATORS[modality]}"
 
 
 def available():

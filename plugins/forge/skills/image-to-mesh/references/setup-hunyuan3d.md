@@ -1,10 +1,10 @@
-Read this file when `gen_model.py` reports that Hunyuan3D-2.1 is not installed in the ComfyUI container, or after the container is rebuilt.
+This reference is for the direct Hunyuan3D script of the `image-to-mesh` skill (section "Direct script"). Read it when `gen_model.py` reports that Hunyuan3D-2.1 is not installed in the ComfyUI container, or after the container is rebuilt. The `forge mesh` command does not use it.
 
 # Set up Hunyuan3D-2.1 (image-to-3D)
 
-`/forge:image-to-mesh` runs Hunyuan3D-2.1 inside the ComfyUI container. This installs it there
+The direct script `gen_model.py` runs Hunyuan3D-2.1 inside the ComfyUI container. This installs it there
 (clone + Python deps). The ~7 GB shape weights download from Hugging Face on the first
-`/forge:image-to-mesh` run.
+`gen_model.py` run.
 
 ## Run
 

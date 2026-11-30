@@ -63,11 +63,11 @@ def build_audio_request(
 ) -> AudioJobRequest:
     """Check every field against the model's limits and return the request."""
     limits = model.limits
-    _check_text("prompt", prompt, limits.max_prompt_bytes, limits, must_have_text=True)
+    check_text("prompt", prompt, limits.max_prompt_bytes, limits, must_have_text=True)
     if lyrics is not None:
         if limits.max_lyrics_bytes == 0:
             raise _invalid(f"model '{model.name}' takes no lyrics", {"field": "lyrics"})
-        _check_text("lyrics", lyrics, limits.max_lyrics_bytes, limits, must_have_text=False)
+        check_text("lyrics", lyrics, limits.max_lyrics_bytes, limits, must_have_text=False)
     if duration_seconds is not None and duration_seconds not in limits.duration_seconds:
         allowed = [_plain_number(value) for value in limits.duration_seconds]
         raise _invalid(
@@ -84,7 +84,7 @@ def build_audio_request(
     )
 
 
-def _check_text(field: str, text: str, max_bytes: int, limits: AudioLimits, *, must_have_text: bool) -> None:
+def check_text(field: str, text: str, max_bytes: int, limits: AudioLimits, *, must_have_text: bool) -> None:
     if must_have_text and not text.strip():
         raise _invalid(f"{field} must not be empty", {"field": field})
     if "\x00" in text:

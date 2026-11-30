@@ -1,7 +1,7 @@
 {
   "name": "forge",
   "version": "0.2.0",
-  "description": "Local generative AI on DGX Spark — FLUX 3 Klein / FLUX.2 / Z-Image / Qwen-Image / Krea 2 text-to-image, ACE-Step / MiniMax Music 3 / Stable Audio 3 text-to-audio, WAN 2.2 + HunyuanVideo 1.5 image-to-video, and Hunyuan3D image-to-3D via ComfyUI, with S3 publishing.",
+  "description": "Local generative AI on DGX Spark: FLUX 3 Klein / FLUX.2 / Z-Image / Qwen-Image / Krea 2 text-to-image, ACE-Step / MiniMax Music 3 / Stable Audio 3 text-to-audio, Ming 3.0 TTS text-to-speech, WAN 2.2 + HunyuanVideo 1.5 image-to-video, and TRELLIS.2 / Pixal3D / Hunyuan3D image-to-3D via ComfyUI, with S3 publishing.",
   "author": {
     "name": "Christopher Deodat",
     "email": "deodat5500@gmail.com"

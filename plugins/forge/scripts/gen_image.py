@@ -48,10 +48,11 @@ def main():
         ap.error("--prompt and --seed are required")
 
     cfg = forge_config.load()
-    profile = model_registry.load_profile(args.model or cfg["FORGE_MODEL"])
+    model_name = args.model or cfg["FORGE_MODEL"]
+    profile = model_registry.load_profile(model_name)
     mod = model_registry.modality_of(profile)
     if mod != "image":
-        raise SystemExit(f"'{args.model}' is a {mod} model — use gen_{mod}.py")
+        raise SystemExit(model_registry.wrong_modality_message(model_name, mod))
     quant = args.quant or cfg["FORGE_QUANT"] or None
     overrides = {
         "width": args.width, "height": args.height,

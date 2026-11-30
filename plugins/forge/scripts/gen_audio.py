@@ -41,10 +41,11 @@ def main():
         ap.error("--tags and --seed are required")
 
     cfg = forge_config.load()
-    profile = model_registry.load_profile(args.model or cfg["FORGE_AUDIO_MODEL"])
+    model_name = args.model or cfg["FORGE_AUDIO_MODEL"]
+    profile = model_registry.load_profile(model_name)
     mod = model_registry.modality_of(profile)
     if mod != "audio":
-        raise SystemExit(f"'{args.model}' is a {mod} model — use gen_{mod}.py")
+        raise SystemExit(model_registry.wrong_modality_message(model_name, mod))
     quant = args.quant or cfg["FORGE_QUANT"] or None
     overrides = {"lyrics": args.lyrics, "duration": args.duration, "bpm": args.bpm}
     graph = model_registry.build(profile, args.tags, args.seed, args.prefix, overrides, quant=quant)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import mimetypes
 import os
 import tempfile
 from dataclasses import dataclass
@@ -13,12 +14,22 @@ from forge.errors import ErrorCode, ForgeError
 
 CHUNK_BYTES = 64 * 1024
 TEMPORARY_FILE_PREFIX = ".forge-artifact-"
+UNKNOWN_MEDIA_TYPE = "application/octet-stream"
+# The standard library names some of these types only in newer Python versions, so a type that must read the same
+# everywhere is fixed here.
+FIXED_MEDIA_TYPES = {".glb": UNKNOWN_MEDIA_TYPE}
 
 
 @dataclass(frozen=True)
 class _CopiedBytes:
     size_bytes: int
     sha256: str
+
+
+def media_type_of_file(filename: str) -> str:
+    """The media type of an artifact from its file name; a GLB model file is a plain binary file."""
+    fixed_type = FIXED_MEDIA_TYPES.get(os.path.splitext(filename)[1].lower())
+    return fixed_type or mimetypes.guess_type(filename)[0] or UNKNOWN_MEDIA_TYPE
 
 
 def write_bounded_artifact(

@@ -25,8 +25,9 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 **`forge`** — use the stack:
 - **`/forge:generate-image`** — text-to-image with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2, through the `forge image` command or ComfyUI.
-- **`/forge:image-to-mesh`** — image-to-3D (GLB) with Hunyuan3D-2.1; optional decimation to low-poly.
+- **`/forge:image-to-mesh`** — image-to-3D (GLB) through the `forge mesh` command with TRELLIS.2 or Pixal3D, or with Hunyuan3D-2.1 through the direct script (optional decimation to low-poly).
 - **`/forge:generate-audio`** — music and sound effects with ACE-Step 1.5, MiniMax Music 3 or Stable Audio 3 (prompt + lyrics → an audio file).
+- **`/forge:generate-speech`** — one spoken line in a built-in voice with Ming 3.0 TTS (text + seed → a FLAC file), through the `forge speech` command.
 - **`/forge:generate-video`** — image-to-video / first-last-frame with WAN 2.2 (14B + 5B) or HunyuanVideo 1.5 (start [+ end] image → MP4).
 - **`/forge:publish-file`** — push a local file/result off the headless box to S3+CloudFront and return a shareable (signed) download URL.
 
@@ -38,7 +39,7 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 ## Models & quantizations
 
-`forge:generate-image`, `forge:generate-audio`, and `forge:generate-video` run off one small registry: a **family** is a ComfyUI graph (code), a **model**
+`forge:generate-image`, `forge:generate-audio`, `forge:generate-speech`, and `forge:generate-video` run off one small registry: a **family** is a ComfyUI graph (code), a **model**
 is a profile (`plugins/forge/models/*.json`) of shared params, and each model carries a
 **`quants`** map — one entry per quantization (NVFP4 / BF16 / FP8 / GGUF) that overrides only
 the weights that change. Select one with `--quant` (or `FORGE_QUANT`):
@@ -100,10 +101,13 @@ In Claude Code:
 /forge:image-to-mesh      # "turn that image into a 3D model"
 ```
 
-Or call the scripts directly:
+Or call the commands directly:
 
 ```
 python3 plugins/forge/scripts/gen_image.py --prompt "a brass astrolabe on dark velvet" --seed 7
+plugins/forge/bin/forge mesh --image <path>.png --seed 7
+plugins/forge/bin/forge speech --text "Hold the line." --seed 7 --voice US_James
+# the direct Hunyuan3D script, for a ComfyUI container that you run yourself
 python3 plugins/forge/scripts/gen_model.py --image <path>.png --decimate 1500
 ```
 

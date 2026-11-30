@@ -187,6 +187,10 @@ class ComfyUiAudioGraphTest(unittest.TestCase):
         )
         save = next(n for n in graph.values() if n["class_type"] == "SaveAudioMP3")
         self.assertTrue(save["inputs"]["filename_prefix"].startswith("forge/audio/"))
+        # The submitted graph saves the peak-limited audio, not the decode.
+        volume = graph[save["inputs"]["audio"][0]]
+        self.assertEqual((volume["class_type"], graph[volume["inputs"]["audio"][0]]["class_type"]),
+                         ("AudioAdjustVolume", "AudioMerge"))
 
     def test_a_sound_effect_job_uses_the_profile_duration_when_none_is_given(self):
         graph = self.submit_and_read_graph(AudioJobRequest("stable-audio-3-small-sfx", "fp32", "door", 3))

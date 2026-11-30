@@ -1,0 +1,27 @@
+{
+  "family": "pixal3d",
+  "vae": "trellis_2_shape_vae_bf16.safetensors",
+  "texture_vae": "trellis_2_texture_vae_bf16.safetensors",
+  "clip_vision": "dino_v3_L_naf_fp32.safetensors",
+  "background_removal": "birefnet.safetensors",
+  "geometry_estimation": "moge_2_vitl_normal_fp16.safetensors",
+  "pad_factor": 1.1,
+  "structure_steps": 12,
+  "shape_steps": 20,
+  "upsample_steps": 12,
+  "texture_steps": 12,
+  "target_resolution": 1024,
+  "precluster_max_verts": 2000000,
+  "remesh_resolution": 512,
+  "face_count": 30000,
+  "texture_size": 1024,
+  "normal_map_size": 512,
+  "occlusion_size": 512,
+  "occlusion_samples": 32,
+  "color_bake_reference": "remesh",
+  "default_quant": "int8",
+  "quants": {
+    "int8": {"unet": "pixal3d_int8_convrot.safetensors", "resident_gb": 23},
+    "reference": {"unet": "pixal3d_bf16.safetensors", "resident_gb": 28}
+  }
+}
