@@ -14,7 +14,9 @@ Turn one picture into a GLB file on the local ComfyUI instance with the `forge m
 | `trellis-2` | default, one picture to a textured mesh | `int8` (default), `reference` | none |
 | `pixal3d` | the same, and it reads the camera angle from the picture first | `int8` (default), `reference` | none |
 
-`int8` is the default. `reference` loads the 16-bit transformer and needs more memory. Use it to check an `int8` result.
+`int8` is the default and the pair to use. `reference` loads the 16-bit transformer and needs more memory. A serving
+coordinator can drop a pair. It then does not offer the pair for a job, and `forge mode on` for
+that pair answers `profile_dropped`. Use `int8` then. Do not ask for `reference` only to check an `int8` result.
 
 Each result is a GLB with a colour map, a normal map and an occlusion map. The mesh has about 30,000 faces. The colour map is 1024 by 1024 pixels. The normal map and the occlusion map are 512 by 512 pixels. The graph removes the background and crops the picture to a square around the object.
 
