@@ -92,6 +92,27 @@ sudo install -d /etc/forge && sudo cp config.example /etc/forge/config        # 
 Search order: `$FORGE_CONFIG` > `~/.config/forge/config` > `/etc/forge/config`;
 per key, environment > file > built-in default. See `config.example` for all keys.
 
+### Backend plugins (forge CLI)
+
+`FORGE_BACKEND` defaults to `comfyui`. To use an installed plugin, choose a name
+that is not built in and set `FORGE_BACKEND_PLUGIN` to `module:attribute`. The
+attribute must be a callable that takes the resolved configuration mapping and
+returns a `Backend`. If the module exports `BACKEND_NAME`, it must match
+`FORGE_BACKEND` exactly.
+
+```sh
+FORGE_BACKEND=example
+FORGE_BACKEND_PLUGIN=example_backend:build
+FORGE_BACKEND_PLUGIN_PATH=/path/to/backend-plugins
+```
+
+`FORGE_BACKEND_PLUGIN_PATH` is optional when the module is already importable.
+If set, it must be an existing absolute directory owned by root or the user
+running Forge, with no group or world write permission. Forge prepends it to the
+Python search path only during the import. Only configure plugins you trust:
+Python runs module-level code at import time, before Forge can check the exports.
+Leave `FORGE_BACKEND_PLUGIN` unset or empty to use built-in backend selection.
+
 ## Use
 
 In Claude Code:

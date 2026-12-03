@@ -2,6 +2,9 @@
 import os
 
 _DEFAULTS = {
+    "FORGE_BACKEND": "",
+    "FORGE_BACKEND_PLUGIN": "",
+    "FORGE_BACKEND_PLUGIN_PATH": "",
     "FORGE_COMFY_URL": "http://localhost:8188",
     "FORGE_COMFY_CONTAINER": "comfyui",
     "FORGE_COMFY_INPUT": "/opt/ComfyUI/input",
