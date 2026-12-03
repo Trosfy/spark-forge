@@ -6,6 +6,7 @@ module, and there is no probing or fallback from one backend to another.
 """
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 
 from forge.backend import Backend
@@ -22,13 +23,19 @@ BACKEND_FACTORIES: dict[str, BackendFactory] = {
 }
 
 
+BACKEND_KEYS = (BACKEND_CONFIG_KEY, "FORGE_BACKEND_PLUGIN", "FORGE_BACKEND_PLUGIN_PATH")
+
+
 def load_configuration() -> Mapping[str, str]:
+    """The script configuration, with the environment overriding the backend keys as it does every other key."""
     try:
-        return forge_config.load()
+        config = dict(forge_config.load())
     except (OSError, UnicodeDecodeError) as failure:
         raise ForgeError(
             ErrorCode.INVALID_CONFIGURATION, f"cannot read the forge configuration: {failure}"
         ) from failure
+    config.update((key, os.environ[key]) for key in BACKEND_KEYS if key in os.environ)
+    return config
 
 
 def select_backend(config: Mapping[str, str]) -> Backend:
