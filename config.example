@@ -4,6 +4,11 @@
 # Per-key precedence: environment variable > config file > built-in default.
 # Format: KEY=value (shell-sourceable; no spaces around '=').
 
+# --- Forge CLI backend (optional; see README for plugin requirements) ---
+#FORGE_BACKEND=comfyui
+#FORGE_BACKEND_PLUGIN=
+#FORGE_BACKEND_PLUGIN_PATH=
+
 # --- ComfyUI ---
 FORGE_COMFY_URL=http://localhost:8188
 FORGE_COMFY_CONTAINER=comfyui

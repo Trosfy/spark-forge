@@ -2,11 +2,13 @@
 import hashlib
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from fake_comfyui import FakeComfyUi, FakeOutputFile, JobScenario
@@ -16,6 +18,7 @@ from forge_test_support import (
     FAKE_MAX_ARTIFACT_BYTES,
     PLUGIN_ROOT,
     FakeBackend,
+    isolated_environment,
     run_cli,
     write_config_file,
 )
@@ -450,6 +453,151 @@ class BackendSelectionTest(unittest.TestCase):
     def test_an_unreachable_comfyui_is_a_backend_unavailable_error(self):
         run = run_cli(["capabilities"], config={"FORGE_COMFY_URL": "http://127.0.0.1:1"})
         run.assert_failure(self, exit_code=ExitCode.BACKEND_UNAVAILABLE, code="backend_unreachable")
+
+
+class BackendPluginTest(unittest.TestCase):
+    module_name = "forge_example_backend_plugin"
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.addCleanup(sys.modules.pop, self.module_name, None)
+        self.parent = Path(directory.name).resolve()
+        self.path = self.parent / "plugins"
+        self.path.mkdir(mode=0o700)
+        self.module_file = self.path / f"{self.module_name}.py"
+
+        # The system temp directory may be world-writable; keep real metadata inside the fixture.
+        trusted = SimpleNamespace(st_mode=stat.S_IFDIR | 0o755, st_uid=0)
+        self.stat_overrides = dict.fromkeys(self.parent.parents, trusted)
+        real_stat = Path.stat
+
+        def fixture_stat(path, **kwargs):
+            if path in self.stat_overrides:
+                return self.stat_overrides[path]
+            return real_stat(path, **kwargs)
+
+        patch = mock.patch.object(Path, "stat", fixture_stat)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.config = {
+            "FORGE_BACKEND": "fake",
+            "FORGE_BACKEND_PLUGIN": f"{self.module_name}:build",
+            "FORGE_BACKEND_PLUGIN_PATH": str(self.path),
+        }
+
+    def assert_plugin_error(self, message, **overrides):
+        original_path = sys.path[:]
+        run = run_cli(["capabilities"], config=self.config | overrides)
+        run.assert_failure(self, exit_code=ExitCode.CONFIGURATION, code="invalid_configuration")
+        self.assertIn(message, run.error["message"])
+        self.assertEqual(run.stderr_text, "")
+        self.assertEqual(sys.path, original_path)
+
+    def test_a_dotted_classmethod_factory_receives_config_and_provides_capabilities(self):
+        self.module_file.write_text(
+            "import sys\n"
+            "from pathlib import Path\n"
+            "from forge_test_support import FakeBackend\n"
+            "BACKEND_NAME = 'fake'\n"
+            "class _ExampleBackend(FakeBackend):\n"
+            "    @classmethod\n"
+            "    def from_config(cls, config):\n"
+            "        assert str(Path(__file__).parent) not in sys.path\n"
+            "        return cls(mode_supported=config['FORGE_EXAMPLE_MODE'] == 'on')\n",
+            encoding="utf-8",
+        )
+        run = run_cli(["capabilities"], config=self.config | {
+            "FORGE_BACKEND_PLUGIN": f"{self.module_name}:_ExampleBackend.from_config",
+            "FORGE_EXAMPLE_MODE": "on",
+        })
+        self.assertEqual(run.exit_code, ExitCode.OK)
+        self.assertEqual(run.document["backend"], "fake")
+        self.assertTrue(run.result["mode_supported"])
+
+    def test_a_plugin_on_the_normal_import_path_needs_no_path_or_name_export(self):
+        self.module_file.write_text(
+            "from forge_test_support import FakeBackend\n"
+            "def build(config):\n"
+            "    return FakeBackend()\n",
+            encoding="utf-8",
+        )
+        with mock.patch.object(sys, "path", [str(self.path), *sys.path]):
+            run = run_cli(["capabilities"], config=self.config | {"FORGE_BACKEND_PLUGIN_PATH": ""})
+        self.assertEqual(run.exit_code, ExitCode.OK)
+        self.assertEqual(run.document["backend"], "fake")
+
+    def test_the_environment_can_set_or_override_all_backend_keys(self):
+        for file_values in ({}, dict.fromkeys(self.config, "from-file")):
+            with self.subTest(file_values=file_values), isolated_environment(file_values):
+                with mock.patch.dict(os.environ, self.config):
+                    loaded = configuration.load_configuration()
+                self.assertEqual({key: loaded[key] for key in self.config}, self.config)
+
+    def test_an_unimportable_module_is_a_configuration_error(self):
+        self.assert_plugin_error("cannot import")
+
+    def test_a_malformed_factory_reference_is_a_configuration_error(self):
+        self.assert_plugin_error("module:attribute", FORGE_BACKEND_PLUGIN=f".{self.module_name}:build")
+
+    def test_invalid_dotted_factory_references_are_configuration_errors(self):
+        self.module_file.write_text("class Factory: pass\n", encoding="utf-8")
+        for attribute, message in (
+            ("Factory.missing.from_config", "callable"),
+            ("Factory..from_config", "module:attribute"),
+            ("Factory.__class__", "dunder"),
+        ):
+            with self.subTest(attribute=attribute):
+                self.assert_plugin_error(message, FORGE_BACKEND_PLUGIN=f"{self.module_name}:{attribute}")
+
+    def test_a_non_callable_factory_is_a_configuration_error(self):
+        self.module_file.write_text("build = 1\n", encoding="utf-8")
+        self.assert_plugin_error("callable")
+
+    def test_a_wrong_declared_name_is_refused_before_calling_the_factory(self):
+        self.module_file.write_text(
+            "BACKEND_NAME = 'other'\n"
+            "def build(config):\n"
+            "    raise AssertionError('factory must not run')\n",
+            encoding="utf-8",
+        )
+        self.assert_plugin_error("BACKEND_NAME")
+
+    def test_a_built_in_name_is_refused_before_import(self):
+        self.module_file.write_text("raise AssertionError('plugin must not import')\n", encoding="utf-8")
+        self.assert_plugin_error("built-in", FORGE_BACKEND="comfyui")
+
+    def test_an_unsafe_directory_is_refused_before_import(self):
+        self.module_file.write_text("raise AssertionError('plugin must not import')\n", encoding="utf-8")
+        for mode in (0o770, 0o707):
+            with self.subTest(mode=oct(mode)):
+                self.path.chmod(mode)
+                self.assert_plugin_error("group- or world-writable")
+
+    def test_a_writable_ancestor_is_refused_before_import(self):
+        self.module_file.write_text("raise AssertionError('plugin must not import')\n", encoding="utf-8")
+        for mode in (0o770, 0o1777):
+            with self.subTest(mode=oct(mode)):
+                self.parent.chmod(mode)
+                self.assert_plugin_error("group- or world-writable")
+
+    def test_a_writable_ancestor_of_a_symlink_is_refused(self):
+        writable = self.parent / "writable"
+        writable.mkdir()
+        writable.chmod(0o1777)
+        alias = writable / "alias"
+        alias.symlink_to(self.path, target_is_directory=True)
+        self.assert_plugin_error("group- or world-writable", FORGE_BACKEND_PLUGIN_PATH=str(alias))
+
+    def test_an_ancestor_with_an_untrusted_owner_is_refused_before_import(self):
+        self.module_file.write_text("raise AssertionError('plugin must not import')\n", encoding="utf-8")
+        self.stat_overrides[self.parent] = SimpleNamespace(
+            st_mode=self.parent.stat().st_mode, st_uid=os.geteuid() + 1,
+        )
+        self.assert_plugin_error("must be owned by root or the current user")
+
+    def test_a_relative_directory_is_refused(self):
+        self.assert_plugin_error("absolute", FORGE_BACKEND_PLUGIN_PATH="relative")
 
 
 class PlainComfyUiEndToEndTest(unittest.TestCase):
