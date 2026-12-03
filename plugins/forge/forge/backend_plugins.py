@@ -26,8 +26,15 @@ def load_factory(
         raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PLUGIN_KEY} cannot replace a built-in backend")
 
     module_name, _, attribute = reference.partition(":")
-    if not attribute.isidentifier() or not all(part.isidentifier() for part in module_name.split(".")):
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PLUGIN_KEY} must be module:attribute")
+    attributes = attribute.split(".")
+    if not all(part.isidentifier() for part in module_name.split(".")) or not all(
+        part.isidentifier() and not (part.startswith("__") and part.endswith("__"))
+        for part in attributes
+    ):
+        raise ForgeError(
+            ErrorCode.INVALID_CONFIGURATION,
+            f"{PLUGIN_KEY} must be module:attribute, with no dunder attribute parts",
+        )
 
     path = config.get(PATH_KEY)
     original_path = sys.path
@@ -47,9 +54,11 @@ def load_factory(
     exports = vars(module)
     if exports.get("BACKEND_NAME", backend_name) != backend_name:
         raise ForgeError(ErrorCode.INVALID_CONFIGURATION, "plugin BACKEND_NAME must match FORGE_BACKEND")
-    factory = exports.get(attribute)
+    factory: object = module
+    for part in attributes:
+        factory = getattr(factory, part, None)
     if not callable(factory):
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PLUGIN_KEY} must name a callable module attribute")
+        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PLUGIN_KEY} must name a callable attribute")
     return factory
 
 
@@ -57,15 +66,18 @@ def _checked_directory(value: str) -> Path:
     path = Path(value)
     if not path.is_absolute():
         raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PATH_KEY} must be absolute")
+    owners = (0, os.geteuid())
+    scope = f"{PATH_KEY} and its ancestors"
     try:
-        path = path.resolve(strict=True)
-        info = path.stat()
+        resolved = path.resolve(strict=True)
+        for directory in dict.fromkeys((path, *path.parents, resolved, *resolved.parents)):
+            info = directory.stat()
+            if not stat.S_ISDIR(info.st_mode):
+                raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{scope} must be directories")
+            if info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+                raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{scope} must not be group- or world-writable")
+            if info.st_uid not in owners:
+                raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{scope} must be owned by root or the current user")
     except (OSError, RuntimeError, ValueError) as failure:
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PATH_KEY} must be an accessible directory") from failure
-    if not stat.S_ISDIR(info.st_mode):
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PATH_KEY} must be a directory")
-    if info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PATH_KEY} must not be group- or world-writable")
-    if info.st_uid not in (0, os.geteuid()):
-        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{PATH_KEY} must be owned by root or the current user")
-    return path
+        raise ForgeError(ErrorCode.INVALID_CONFIGURATION, f"{scope} must be accessible directories") from failure
+    return resolved
