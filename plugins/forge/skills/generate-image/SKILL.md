@@ -19,7 +19,7 @@ Read the `licence` object in the result. It holds `weights_licence`, `source`, `
 
 The seed is required. The result holds `job_id`, `state`, `model`, `quant`, `seed` and `licence`. Write the whole scene into the prompt. Options for each model are in `references/image-options.md`.
 
-Sizes: a managed backend takes only the sizes it lists, and the client holds no list. For `flux3-klein`, recorded jobs ran at 1248x832, 832x1248 and 1024x1024, the profile default. Leave out `--width` and `--height` to get the default. A size outside the list can fail with `submit_rejected`. Crop and scale on the CPU instead.
+Sizes: a managed backend takes only the combinations of width, height and steps that it lists, and the client holds no list. When a model has more than one, name `--width`, `--height` and `--steps`. For `flux3-klein`, recorded jobs ran at 1024x1024, 1248x832 and 832x1248, each with 16 steps. Any other call fails with `submit_rejected`, and `details.qualified_configurations` in the error lists what the backend accepts. For another size, crop and scale on the CPU.
 
 ## 3. Wait, then fetch at once
 Poll `forge job status --job-id <id>` until `terminal` is true. Then fetch every artifact in the same turn:
