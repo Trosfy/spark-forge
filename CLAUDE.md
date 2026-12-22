@@ -24,6 +24,6 @@ and `forge-setup` (provision-cdn), plus the `forge-cdn` Terraform module. Public
   model → a profile JSON; new architecture → a family in `scripts/model_registry.py`. Modality is by
   family (`AUDIO_FAMILIES` / `VIDEO_FAMILIES` / `MESH_FAMILIES`, and image for any other family) → `gen_image.py` /
   `gen_audio.py` / `gen_video.py` / the `forge mesh` command (`SPEECH_FAMILIES` have the modality audio and run through `forge speech`), all sharing the registry. Validate with `--print-graph` (CI builds every model × quant, no weights needed).
-- FLUX.2 weights are a ComfyUI **prerequisite** (see `setup/models.manifest`), not installed by this repo.
+- Model weights are a ComfyUI **prerequisite** (see `setup/models.manifest`), not installed by this repo.
 - **Keep the repo platform-agnostic:** no account IDs, profiles, domains, or keys in tracked files —
   deploy specifics live in gitignored `infra/terraform.tfvars` / `infra/backend.tf` and `/etc/forge/`.

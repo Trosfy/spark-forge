@@ -24,7 +24,6 @@ from forge.cli_arguments import (
     add_command,
     non_empty_text,
     positive_integer,
-    positive_number,
     seed,
     sha256_hex,
 )
@@ -101,10 +100,8 @@ def _add_image_command(command_parsers: Any) -> None:
     image_parser.add_argument("--width", type=positive_integer)
     image_parser.add_argument("--height", type=positive_integer)
     image_parser.add_argument("--steps", type=positive_integer)
-    image_parser.add_argument("--guidance", type=positive_number)
-    image_parser.add_argument("--lora", help="LoRA filename known to the backend")
     image_parser.add_argument(
-        "--ref", dest="reference", action="append", metavar="PATH", help="reference image; repeatable"
+        "--ref", dest="reference", action="append", metavar="PATH", help="reference image for image-edit (flux3-klein takes one)"
     )
     image_parser.add_argument(
         "--commercial-safe",

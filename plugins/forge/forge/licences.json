@@ -8,24 +8,6 @@
     "verified": true,
     "verified_on": "2026-11-29"
   },
-  "flux2-dev": {
-    "weights_licence": "FLUX [dev] Non-Commercial License v2.0",
-    "source": "https://github.com/black-forest-labs/flux2/blob/main/model_licenses/LICENSE-FLUX-DEV",
-    "weights_commercial_use": false,
-    "outputs_commercial_use": false,
-    "outputs_note": "Section 2.d allows use of Output for any purpose, including commercial, but the weights are licensed solely for non-commercial purposes (sections 1.c, 2.a, 2.b, 4.a). Producing assets for a monetised product is treated as not covered. This is a reading of the text, not legal advice.",
-    "verified": true,
-    "verified_on": "2026-11-28"
-  },
-  "flux2-klein": {
-    "weights_licence": "Apache-2.0",
-    "source": "https://github.com/black-forest-labs/flux2",
-    "weights_commercial_use": true,
-    "outputs_commercial_use": true,
-    "outputs_note": "Terms as stated in setup/models.manifest for FLUX.2 klein 4B. Apache-2.0 places no restriction on using output. Not checked against the upstream licence file.",
-    "verified": false,
-    "verified_on": null
-  },
   "flux3-klein": {
     "weights_licence": "FLUX Kommunity License v1.0",
     "source": "https://huggingface.co/black-forest-labs/flux-3-image-klein/blob/main/LICENSE.md",

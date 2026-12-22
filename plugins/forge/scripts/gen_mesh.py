@@ -7,10 +7,10 @@ import shutil
 import subprocess
 import sys
 
-import comfy
+import comfyui_client
 import forge_config
 
-CONTAINER_SCRIPT = "/tmp/forge/hunyuan_shape_gen.py"
+CONTAINER_SCRIPT = "/tmp/forge/hunyuan3d_mesh.py"
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
     args = ap.parse_args()
 
     cfg = forge_config.load()
-    comfyui = comfy.Comfy(cfg)
+    comfyui = comfyui_client.Comfy(cfg)
     here = os.path.dirname(os.path.abspath(__file__))
 
     image = os.path.abspath(args.image)
@@ -53,7 +53,7 @@ def main():
     # Vendor our copy of the script in, so generation does not depend on any
     # ad-hoc copy living in the container's ephemeral writable layer.
     comfyui.container.run("mkdir", "-p", "/tmp/forge", check=True)
-    comfyui.container.copy_in(os.path.join(here, "hunyuan_shape_gen.py"), CONTAINER_SCRIPT)
+    comfyui.container.copy_in(os.path.join(here, "hunyuan3d_mesh.py"), CONTAINER_SCRIPT)
 
     comfyui.container.run(
         "python", CONTAINER_SCRIPT,
@@ -70,7 +70,7 @@ def main():
 
     if args.decimate > 0:
         low = os.path.join(output_dir, "forge", "model", f"{name}_lp{args.decimate}.glb")
-        subprocess.run(["blender", "-b", "--python", os.path.join(here, "decimate.py"),
+        subprocess.run(["blender", "-b", "--python", os.path.join(here, "decimate_mesh.py"),
                         "--", "--glb", host_out, "--out", low, "--faces", str(args.decimate)],
                        check=True)
         print("glb_decimated:", low)

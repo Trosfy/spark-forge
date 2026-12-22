@@ -63,7 +63,7 @@ class FakeBackend(Backend):
             max_artifact_bytes=FAKE_MAX_ARTIFACT_BYTES,
             models=(
                 ImageModel("z-image-turbo", "z_image", ("bf16", "nvfp4"), "nvfp4"),
-                ImageModel("flux2-dev", "flux2", ("fp8", "nvfp4"), "nvfp4"),
+                ImageModel("flux3-klein", "flux3_klein", ("bf16",), "bf16"),
             ),
         )
 

@@ -3,7 +3,7 @@
 import argparse
 import json
 
-import comfy
+import comfyui_client
 import forge_config
 import model_registry
 
@@ -54,7 +54,7 @@ def main():
         print(json.dumps(graph, indent=2))
         return
 
-    comfyui = comfy.Comfy(cfg)
+    comfyui = comfyui_client.Comfy(cfg)
     prompt_id = comfyui.api.submit(graph)
     print(f"prompt_id={prompt_id}", flush=True)
     if args.no_wait:

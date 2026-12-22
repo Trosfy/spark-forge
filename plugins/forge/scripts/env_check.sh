@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib.sh
-. "$HERE/lib.sh"
+# shellcheck source=load_config.sh
+. "$HERE/load_config.sh"
 forge_load_config
 
 rc=0
@@ -24,7 +24,7 @@ fi
 avail_gb=$(($(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1024 / 1024))
 echo "info  MemAvailable ${avail_gb}GB"
 if [ "$avail_gb" -lt 40 ]; then
-  echo "warn  < 40GB free: FLUX.2 may partial-offload and slow down."
+  echo "warn  < 40GB free: generation may partial-offload and slow down."
   echo "      stop your own heavy work; do not run a system command to free memory."
 fi
 

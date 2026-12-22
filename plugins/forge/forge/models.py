@@ -12,8 +12,8 @@ from forge.script_modules import model_registry
 
 IMAGE_MODALITY = "image"
 # Families whose graph builder consumes the ref_images parameter, each with the most reference
-# images one graph takes (None: no limit).
-MAX_REFERENCE_IMAGES: dict[str, int | None] = {"flux2": None, "flux3_klein": 1}
+# images one graph takes.
+MAX_REFERENCE_IMAGES: dict[str, int] = {"flux3_klein": 1}
 REFERENCE_CAPABLE_FAMILIES = frozenset(MAX_REFERENCE_IMAGES)
 
 
@@ -104,7 +104,7 @@ def require_reference_support(model: ResolvedImageModel, reference_count: int) -
             {"reference_capable_families": sorted(REFERENCE_CAPABLE_FAMILIES)},
         )
     limit = MAX_REFERENCE_IMAGES[model.family]
-    if limit is not None and reference_count > limit:
+    if reference_count > limit:
         raise ForgeError(
             ErrorCode.REFERENCE_UNSUPPORTED,
             f"model '{model.name}' (family '{model.family}') takes at most {limit} reference image(s), "

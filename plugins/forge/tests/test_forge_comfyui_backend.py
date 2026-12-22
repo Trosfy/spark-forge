@@ -66,9 +66,9 @@ class CapabilitiesTest(BackendTestCase):
 
     def test_lists_only_image_models_with_their_quants(self):
         listed = {model.name: model for model in self.backend.capabilities().models}
-        self.assertIn("flux2-dev", listed)
-        self.assertEqual(listed["flux2-dev"].default_quant, "nvfp4")
-        self.assertIn("fp8", listed["flux2-dev"].quants)
+        self.assertIn("z-image-turbo", listed)
+        self.assertEqual(listed["z-image-turbo"].default_quant, "nvfp4")
+        self.assertIn("fp8", listed["z-image-turbo"].quants)
         self.assertNotIn("ace-step-1.5", listed)
         self.assertNotIn("wan2.2-i2v-14b", listed)
 
@@ -111,7 +111,7 @@ class SubmitTest(BackendTestCase):
         reference = self.directory / "subject.png"
         reference.write_bytes(b"reference-bytes")
         self.fake.upload_renames["subject.png"] = "subject (1).png"
-        self.backend.submit(request(model="flux2-dev", quant="nvfp4", reference_images=(reference,)))
+        self.backend.submit(request(model="flux3-klein", quant="bf16", reference_images=(reference,)))
         uploaded = self.fake.uploaded_files[0]
         self.assertEqual(
             uploaded,

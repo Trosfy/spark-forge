@@ -40,13 +40,12 @@ docker exec "$container" pip install -q \
 
 # pymeshlab links against Qt/GL system libraries that slim ComfyUI images don't ship —
 # without these, `import pymeshlab` (and its x3d io plugin) dies at runtime (libGL.so.1,
-# libharfbuzz.so.0, libOpenGL.so.0) even though the pip install itself succeeds. Caught on a
-# fresh container 2026-07-05 — the full set below was reached by fixing each missing lib in turn.
+# libharfbuzz.so.0, libOpenGL.so.0) even though the pip install itself succeeds.
 echo "installing system libs (pymeshlab runtime) in $container ..."
 docker exec "$container" bash -lc \
   "apt-get update -qq && apt-get install -y -qq libgl1 libglib2.0-0 libharfbuzz0b libfontconfig1 libxkbcommon0 libdbus-1-3 libopengl0 libegl1"
 
-# gen_model.py's provisioning preflight checks BOTH the repo and this cache dir, but the dir is
+# gen_mesh.py's provisioning preflight checks BOTH the repo and this cache dir, but the dir is
 # only created by the first successful weight download — on a fresh container that's a
 # chicken-and-egg deadlock (preflight refuses, so the first run never happens). Create it here.
 docker exec "$container" mkdir -p "$cache"

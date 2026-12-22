@@ -127,12 +127,12 @@ class CapabilitiesCommandTest(unittest.TestCase):
         self.assertEqual(run.result["max_artifact_bytes"], FAKE_MAX_ARTIFACT_BYTES)
         models = {model["name"]: model for model in run.result["models"]}
         self.assertEqual(
-            models["flux2-dev"],
+            models["flux3-klein"],
             {
-                "name": "flux2-dev",
-                "family": "flux2",
-                "quants": ["fp8", "nvfp4"],
-                "default_quant": "nvfp4",
+                "name": "flux3-klein",
+                "family": "flux3_klein",
+                "quants": ["bf16"],
+                "default_quant": "bf16",
                 "modality": "image",
                 "weights_commercial_use": False,
                 "licence_verified": True,
@@ -195,19 +195,19 @@ class ImageCommandTest(unittest.TestCase):
 
     def test_a_non_commercial_model_is_refused_without_the_opt_in_and_never_submitted(self):
         backend = FakeBackend()
-        run = run_cli(IMAGE_ARGUMENTS + ["--model", "flux2-dev"], backend=backend)
+        run = run_cli(IMAGE_ARGUMENTS + ["--model", "flux3-klein"], backend=backend)
         run.assert_failure(self, exit_code=ExitCode.REFUSED, code="non_commercial_opt_in_required")
-        self.assertEqual(run.error["details"]["model"], "flux2-dev")
+        self.assertEqual(run.error["details"]["model"], "flux3-klein")
         self.assertFalse(run.error["details"]["licence"]["weights_commercial_use"])
         self.assertEqual(backend.submitted_requests, [])
 
     def test_the_default_model_is_refused_too_when_the_configuration_names_a_non_commercial_one(self):
-        run = run_cli(IMAGE_ARGUMENTS, backend=FakeBackend(), config={"FORGE_MODEL": "flux2-dev"})
+        run = run_cli(IMAGE_ARGUMENTS, backend=FakeBackend(), config={"FORGE_MODEL": "flux3-klein"})
         self.assertEqual(run.error["code"], "non_commercial_opt_in_required")
 
     def test_the_opt_in_runs_a_non_commercial_model_and_the_result_records_it(self):
         backend = FakeBackend()
-        run = run_cli(IMAGE_ARGUMENTS + ["--model", "flux2-dev", "--allow-non-commercial"], backend=backend)
+        run = run_cli(IMAGE_ARGUMENTS + ["--model", "flux3-klein", "--allow-non-commercial"], backend=backend)
         self.assertEqual(run.exit_code, 0)
         self.assertEqual(run.result["licence"]["non_commercial_opt_in"], True)
         self.assertEqual(run.result["licence"]["weights_commercial_use"], False)
@@ -216,7 +216,7 @@ class ImageCommandTest(unittest.TestCase):
     def test_a_commercial_safe_request_is_refused_for_a_non_commercial_model_even_with_the_opt_in(self):
         backend = FakeBackend()
         run = run_cli(
-            IMAGE_ARGUMENTS + ["--model", "flux2-dev", "--commercial-safe", "--allow-non-commercial"],
+            IMAGE_ARGUMENTS + ["--model", "flux3-klein", "--commercial-safe", "--allow-non-commercial"],
             backend=backend,
         )
         run.assert_failure(self, exit_code=ExitCode.REFUSED, code="commercial_use_refused")
@@ -254,7 +254,6 @@ class ImageCommandTest(unittest.TestCase):
             "--width": ["0", "wide"],
             "--height": ["-3"],
             "--steps": ["x", "0"],
-            "--guidance": ["nan", "inf", "0", "-1"],
         }
         base_arguments = ["image", "--prompt", "p", "--seed", "1", "--model", "z-image-turbo"]
         for option, bad_values in bad_values_by_option.items():
@@ -280,8 +279,8 @@ class ImageCommandTest(unittest.TestCase):
             text_file.write_text("not an image")
             cases = [
                 ("reference_unsupported", "z-image-turbo", str(reference)),
-                ("reference_unreadable", "flux2-dev", str(Path(directory) / "missing.png")),
-                ("reference_unreadable", "flux2-dev", str(text_file)),
+                ("reference_unreadable", "flux3-klein", str(Path(directory) / "missing.png")),
+                ("reference_unreadable", "flux3-klein", str(text_file)),
             ]
             for expected_code, model, reference_argument in cases:
                 with self.subTest(expected_code, model=model):
@@ -295,7 +294,7 @@ class ImageCommandTest(unittest.TestCase):
 
             backend = FakeBackend()
             run = run_cli(
-                IMAGE_ARGUMENTS + ["--model", "flux2-dev", "--allow-non-commercial", "--ref", str(reference)],
+                IMAGE_ARGUMENTS + ["--model", "flux3-klein", "--allow-non-commercial", "--ref", str(reference)],
                 backend=backend,
             )
             self.assertEqual(run.exit_code, 0)

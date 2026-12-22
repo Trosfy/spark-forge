@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 
-import comfy
+import comfyui_client
 import forge_config
 import model_registry
 
@@ -59,7 +59,7 @@ def main():
         ap.error("--start-image is required for this model (family wan_video is image-to-video only)")
     quant = args.quant or cfg["FORGE_QUANT"] or None
 
-    comfyui = comfy.Comfy(cfg)
+    comfyui = comfyui_client.Comfy(cfg)
     overrides = {"width": args.width, "height": args.height, "length": args.length,
                  "fps": args.fps, "negative": args.negative}
     # LoadImage reads from ComfyUI's input dir, so upload the frames there first.

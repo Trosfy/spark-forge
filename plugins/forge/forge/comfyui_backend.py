@@ -302,8 +302,6 @@ def _build_graph(request: ImageJobRequest, uploaded_names: tuple[str, ...]) -> d
         "width": request.width,
         "height": request.height,
         "steps": request.steps,
-        "guidance": request.guidance,
-        "lora": request.lora,
     }
     if uploaded_names:
         overrides["ref_images"] = list(uploaded_names)

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib.sh
-. "$HERE/lib.sh"
+# shellcheck source=load_config.sh
+. "$HERE/load_config.sh"
 forge_load_config
 
 usage() {

@@ -1,5 +1,5 @@
 # Decimate a GLB to a target face count and flat-shade it. Runs under Blender:
-#   blender -b --python decimate.py -- --glb in.glb --out out.glb --faces 700
+#   blender -b --python decimate_mesh.py -- --glb in.glb --out out.glb --faces 700
 import os
 import sys
 

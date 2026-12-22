@@ -54,9 +54,9 @@ The box is VPN-only. To get a model off the box, use `/forge:publish-file` on th
 
 ## 6. Direct script (Hunyuan3D-2.1, in the user's own container)
 
-For a ComfyUI container that the user runs. The script makes an untextured mesh. It has no licence check, no job id and no fetch. Hunyuan3D-2.1 must be installed in the container. If it is not, `gen_model.py` stops. Read `references/setup-hunyuan3d.md` and follow it once.
+For a ComfyUI container that the user runs. The script makes an untextured mesh. It has no licence check, no job id and no fetch. Hunyuan3D-2.1 must be installed in the container. If it is not, `gen_mesh.py` stops. Read `references/setup-hunyuan3d.md` and follow it once.
 
-    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gen_model.py" --image <path-to-image> [--name <basename>] [--steps 50] [--guidance 5.0] [--seed 1234] [--octree 256] [--decimate 0]
+    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gen_mesh.py" --image <path-to-image> [--name <basename>] [--steps 50] [--guidance 5.0] [--seed 1234] [--octree 256] [--decimate 0]
 
 - The script removes the background first.
 - `--decimate N` reduces the mesh to about N faces and flat-shades it. It needs Blender on the host. 0 keeps the dense mesh.
