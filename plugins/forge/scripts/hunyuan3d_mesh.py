@@ -2,7 +2,7 @@
 # Hunyuan3D-2.1 shape-only image-to-3D: pure-PyTorch DiT flow-matching pipeline
 # (no texture/PBR, no custom CUDA rasterizer). Exports an untextured GLB.
 # Runs inside the ComfyUI container, e.g.:
-#   python hunyuan_shape_gen.py --image /opt/ComfyUI/input/subject.png \
+#   python hunyuan3d_mesh.py --image /opt/ComfyUI/input/subject.png \
 #       --out /opt/ComfyUI/output/forge/subject.glb --steps 50 --seed 1234
 import argparse
 import os

@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "spark-forge",
-  "description": "Local generative-AI skills for NVIDIA DGX Spark: FLUX.2 image generation and Hunyuan3D image-to-3D via a local ComfyUI, with S3 publishing.",
+  "description": "Local generative-AI skills for NVIDIA DGX Spark: image, audio, speech, video and 3D generation via a local ComfyUI, with S3 publishing.",
   "owner": {
     "name": "Christopher Deodat"
   },

@@ -1,4 +1,4 @@
-"""Reference images on the command line: FLUX 3 Klein edits with one, FLUX.2 takes several."""
+"""Reference images on the command line: FLUX 3 Klein edits with one."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,11 +34,6 @@ class ReferenceLimitTest(unittest.TestCase):
         self.assertIn("at most 1 reference image", run.error["message"])
         self.assertEqual(run.error["details"], {"max_reference_images": 1, "reference_images": 2})
         self.assertEqual(backend.submitted_requests, [])
-
-    def test_flux2_still_takes_several_references(self):
-        run, backend = self.run_with_references("flux2-dev", 2)
-        self.assertEqual(run.exit_code, 0)
-        self.assertEqual(backend.submitted_requests[0].reference_images, tuple(self.references))
 
     def test_the_built_in_default_model_needs_the_non_commercial_opt_in(self):
         run = run_cli(["image", "--prompt", "a brass astrolabe", "--seed", "7"], backend=FakeBackend())

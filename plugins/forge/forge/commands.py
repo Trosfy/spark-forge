@@ -88,8 +88,6 @@ def run_image(context: CommandContext, parsed_arguments: argparse.Namespace) -> 
             width=parsed_arguments.width,
             height=parsed_arguments.height,
             steps=parsed_arguments.steps,
-            guidance=parsed_arguments.guidance,
-            lora=parsed_arguments.lora,
             reference_images=reference_paths,
         )
     )

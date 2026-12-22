@@ -6,10 +6,8 @@ import json
 import os
 
 import acestep_graph
-import flux2_graph
-import flux2klein_graph
 import flux3klein_graph
-import hunyuan_graph
+import hunyuanvideo_graph
 import krea2_graph
 import minimaxmusic3_graph
 import ming3_tts_graph
@@ -17,16 +15,14 @@ import pixal3d_graph
 import qwen_image_graph
 import stableaudio3_graph
 import trellis2_graph
-import wan5b_graph
-import wan_graph
+import wan22_14b_graph
+import wan22_5b_graph
 import zimage_graph
 
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
 
 # family -> graph builder(prompt, seed, prefix, params)
 FAMILIES = {
-    "flux2": flux2_graph.build,
-    "flux2_klein": flux2klein_graph.build,
     "flux3_klein": flux3klein_graph.build,
     "z_image": zimage_graph.build,
     "krea2": krea2_graph.build,
@@ -34,9 +30,9 @@ FAMILIES = {
     "ace_step": acestep_graph.build,
     "stable_audio_3": stableaudio3_graph.build,
     "minimax_music3": minimaxmusic3_graph.build,
-    "wan_video": wan_graph.build,
-    "wan_ti2v": wan5b_graph.build,
-    "hunyuan_video": hunyuan_graph.build,
+    "wan_video": wan22_14b_graph.build,
+    "wan_ti2v": wan22_5b_graph.build,
+    "hunyuan_video": hunyuanvideo_graph.build,
     "trellis2": trellis2_graph.build,
     "pixal3d": pixal3d_graph.build,
     "ming3_tts": ming3_tts_graph.build,

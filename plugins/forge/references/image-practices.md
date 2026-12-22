@@ -32,7 +32,7 @@ SHA-256 of the output file.
    "no writing".
 6. Do not name another product, studio or artist in a prompt.
 7. Fetch the file as soon as the job ends, and check its SHA-256 (`forge artifact get --expected-sha256`).
-8. Write the record of what made the file at the time of the job (next section).
+8. Write the record of what made the file when you run the job (next section).
 9. Treat a generated picture as a source, not as a finished asset. Do every later step (crop, scale, cut, grade)
    in code on the CPU, and keep that code with the product. A rebuild from the tracked source must give the same
    files.

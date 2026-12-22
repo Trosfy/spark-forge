@@ -1,6 +1,6 @@
 {
   "name": "forge-setup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Provision the DGX Spark generation stack — forge-setup:provision-cdn (S3 + CloudFront download infra via Terraform); model weight setup to follow.",
   "author": {
     "name": "Christopher Deodat",

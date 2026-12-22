@@ -6,7 +6,7 @@ import json
 import os
 import shutil
 
-import comfy
+import comfyui_client
 import forge_config
 import model_registry
 
@@ -30,10 +30,8 @@ def main():
     ap.add_argument("--width", type=int, default=None, help="override the profile default")
     ap.add_argument("--height", type=int, default=None)
     ap.add_argument("--steps", type=int, default=None)
-    ap.add_argument("--guidance", type=float, default=None)
-    ap.add_argument("--lora", default=None, help="lora filename in ComfyUI's loras dir")
     ap.add_argument("--ref", action="append", default=None, metavar="PATH",
-                    help="reference image to condition on (FLUX.2: repeatable; flux3-klein: one, for image-edit)")
+                    help="reference image to condition on for image-edit (flux3-klein takes one)")
     ap.add_argument("--prefix", default="forge/image/image")
     ap.add_argument("--list-models", action="store_true", help="list available models + quants and exit")
     ap.add_argument("--print-graph", action="store_true", help="build and print the graph JSON; do not run ComfyUI")
@@ -56,7 +54,7 @@ def main():
     quant = args.quant or cfg["FORGE_QUANT"] or None
     overrides = {
         "width": args.width, "height": args.height,
-        "steps": args.steps, "guidance": args.guidance, "lora": args.lora,
+        "steps": args.steps,
     }
     if args.ref:
         for path in args.ref:
@@ -69,7 +67,7 @@ def main():
         print(json.dumps(graph, indent=2))
         return
 
-    comfyui = comfy.Comfy(cfg)
+    comfyui = comfyui_client.Comfy(cfg)
     if args.ref:
         input_dir = cfg["FORGE_INPUT_DIR"] or comfyui.container.host_path_for(cfg["FORGE_COMFY_INPUT"])
         for path in args.ref:

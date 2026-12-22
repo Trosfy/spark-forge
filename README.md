@@ -1,8 +1,8 @@
 # spark-forge
 
 Local generative-AI skills for the **NVIDIA DGX Spark** (GB10 / Blackwell), packaged
-as a Claude Code plugin. Generate **images** with FLUX.2 and **3D models** with
-Hunyuan3D — on local weights, through a local ComfyUI — and publish results to S3.
+as a Claude Code plugin. Generate images, music, speech, video and 3D models on
+local weights, through a local ComfyUI, and publish the results to S3.
 
 [![ci](https://github.com/Trosfy/spark-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Trosfy/spark-forge/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -15,7 +15,7 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 
 | Path | What |
 |---|---|
-| `plugins/forge/` | The `forge` plugin: skills `forge:generate-image` and `forge:image-to-mesh`, plus the scripts they run |
+| `plugins/forge/` | The `forge` plugin: its skills and the code that they run |
 | `plugins/game-assets/` | The `game-assets` plugin: techniques that turn generated pictures into game assets |
 | `infra/` | Terraform (and a no-Terraform fallback) for a private S3 artifact bucket |
 | `setup/` | Spark provisioning — model manifest + Hunyuan3D setup (the delta on top of NVIDIA's base) |
@@ -24,7 +24,7 @@ This repo is both a **Claude Code plugin marketplace** (the `forge` plugin) and 
 ## Skills
 
 **`forge`** — use the stack:
-- **`/forge:generate-image`** — text-to-image with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2, through the `forge image` command or ComfyUI.
+- **`/forge:generate-image`** — text-to-image with FLUX 3 Image Klein (the default), Z-Image Turbo, Qwen-Image or Krea 2, through the `forge image` command or ComfyUI.
 - **`/forge:image-to-mesh`** — image-to-3D (GLB) through the `forge mesh` command with TRELLIS.2 or Pixal3D, or with Hunyuan3D-2.1 through the direct script (optional decimation to low-poly).
 - **`/forge:generate-audio`** — music and sound effects with ACE-Step 1.5, MiniMax Music 3 or Stable Audio 3 (prompt + lyrics → an audio file).
 - **`/forge:generate-speech`** — one spoken line in a built-in voice with Ming 3.0 TTS (text + seed → a FLAC file), through the `forge speech` command.
@@ -47,7 +47,7 @@ the weights that change. Select one with `--quant` (or `FORGE_QUANT`):
 ```
 python3 plugins/forge/scripts/gen_image.py --list-models
 python3 plugins/forge/scripts/gen_image.py --model z-image-turbo --quant fp8 --prompt "..." --seed 7
-python3 plugins/forge/scripts/gen_image.py --model flux2-dev --print-graph --prompt x --seed 1   # dry-run, no weights
+python3 plugins/forge/scripts/gen_image.py --model flux3-klein --print-graph --prompt x --seed 1   # dry-run, no weights
 python3 plugins/forge/scripts/gen_audio.py --model ace-step-1.5 --tags "lofi hip hop, mellow keys" --seed 7
 ```
 
@@ -57,7 +57,7 @@ weights — the same check CI runs across every model × quant.
 
 ## Prerequisites
 
-- A DGX Spark (or any box) running **ComfyUI with the FLUX.2 nodes** in a container,
+- A DGX Spark (or any box) running **ComfyUI with the FLUX 3 nodes** in a container,
   with `input/` and `output/` bind-mounted to the host.
 - **Docker**, **Claude Code**, and the **AWS CLI** (for publishing). Optional:
   **Terraform** (bucket IaC) and **Blender** (mesh decimation).
@@ -134,7 +134,7 @@ python3 plugins/forge/scripts/gen_image.py --prompt "a brass astrolabe on dark v
 plugins/forge/bin/forge mesh --image <path>.png --seed 7
 plugins/forge/bin/forge speech --text "Hold the line." --seed 7 --voice US_James
 # the direct Hunyuan3D script, for a ComfyUI container that you run yourself
-python3 plugins/forge/scripts/gen_model.py --image <path>.png --decimate 1500
+python3 plugins/forge/scripts/gen_mesh.py --image <path>.png --decimate 1500
 ```
 
 ## Outputs → S3 ("acting as cloud")
@@ -188,14 +188,13 @@ automatically; or pass `acm_certificate_arn` to reuse an existing cert (e.g. a w
 
 ## Roadmap
 
-Direction, not commitments — `spark-forge` ships FLUX.2 + Hunyuan3D today, and the model
-registry and two-plugin layout are built to grow. Targets track current, ComfyUI-supported
-models — the ones modern accelerators are being optimized for:
+These are directions, not commitments. The model registry is built to grow with
+models that ComfyUI supports.
 
-- **More image models** — Stable Diffusion XL, Qwen-Image, Z-Image Turbo, and FLUX.2 Klein,
-  each a registry *family* (a ComfyUI graph + profiles), added as it's installed and tested.
+- **More image models**, for example Stable Diffusion XL. Each one is a registry family
+  (a ComfyUI graph and its profiles).
 - **Image editing** — Qwen-Image-Edit, as a `forge:edit` skill.
-- **Audio** — music generation via ACE-Step 1.5 / 1.5-XL (`forge:generate-audio`).
+- **Audio:** ACE-Step 1.5-XL in `forge:generate-audio`.
 - **`forge-setup:models`** — scripted model-weight provisioning, once there's a clean per-platform source.
 - **Multi-platform** — profiles for non-DGX-Spark accelerators (Apple Silicon, AMD Ryzen AI Max+ /
   Strix Halo); the ComfyUI engine is already platform-agnostic, so it's mostly profiles + setup docs.
@@ -203,6 +202,6 @@ models — the ones modern accelerators are being optimized for:
 
 ## Licenses
 
-Code: [MIT](LICENSE). Models: see [THIRD_PARTY.md](THIRD_PARTY.md) — FLUX.2-dev and
-Hunyuan3D-2.1 carry their own terms, **some non-commercial**. Provided **as-is** as a
-personal project: no warranty, no support.
+Code: [MIT](LICENSE). Each model has its own terms, and **some are non-commercial**.
+See [THIRD_PARTY.md](THIRD_PARTY.md). This is a personal project, provided **as-is**
+with no warranty and no support.

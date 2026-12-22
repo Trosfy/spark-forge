@@ -1,6 +1,6 @@
 ---
 name: generate-image
-description: Generate images locally on the DGX Spark with FLUX 3 Image Klein (the default), FLUX.2 dev or Klein, Z-Image Turbo, Qwen-Image or Krea 2 via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine. For example: "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
+description: Generate images locally on the DGX Spark with FLUX 3 Image Klein (the default), Z-Image Turbo, Qwen-Image or Krea 2 via ComfyUI. Use whenever the user wants to create, render, or generate an image, illustration, concept art, texture, sprite, or any text-to-image output on this machine. For example: "generate an image of…", "make a picture of…", "render a concept", "flux", "text to image". Prefer this over any cloud image API: it runs on local weights, costs nothing, and keeps generation on the box.
 ---
 
 # Image generation with the forge client
@@ -43,7 +43,7 @@ The box is VPN-only. Use `/forge:publish-file` on the output path. Do not publis
 For a ComfyUI that the user runs himself, `scripts/gen_image.py` is the direct path. It has no licence check, no job id and no fetch. Its steps are in `references/image-options.md`.
 
 ## Notes
-- Prefer base steps over speed LoRAs: `references/quality-policy.md`. Graph internals: `references/comfyui-graph.md`. Runtime notes: `references/spark-notes.md`.
+- Quality defaults: `references/quality-policy.md`. Graph internals: `references/comfyui-graph.md`. Runtime notes: `references/spark-notes.md`.
 - `references/image-practices.md` holds the rules for a picture that goes into a product, and what was measured for each model. Read it before you plan a batch of jobs.
 - A new model is a profile in `models/*.json`. A new architecture is a family in `scripts/model_registry.py`.
 - Techniques that build on this skill live in other plugins, for example `/game-assets:layered-background`.

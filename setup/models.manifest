@@ -3,34 +3,51 @@
 # (see ../THIRD_PARTY.md). Sizes are approximate. Pick a model with --model / --quant
 # (gen_image.py / gen_audio.py / gen_video.py --list-models).
 
-## Image — FLUX.2-dev (place in ComfyUI's model dirs)
-diffusion_models/flux2-dev-nvfp4-mixed.safetensors          ~21 GB   FLUX.2-dev, NVFP4-mixed (Blackwell)
-text_encoders/mistral_3_small_flux2_fp4_mixed.safetensors  ~11 GB   Mistral text encoder for FLUX.2, fp4-mixed
-vae/flux2-vae.safetensors                                  ~0.3 GB   FLUX.2 VAE
-loras/Flux_2-Turbo-LoRA_comfyui.safetensors                ~2.6 GB   optional speed LoRA (try 8 steps, guidance ~2.5)
-# Base + license: black-forest-labs/FLUX.2-dev. NVFP4 is Blackwell-specific.
-
-## Image — FLUX.2 Klein 4B (distilled, 4-step)
-diffusion_models/flux2-klein-4b-nvfp4.safetensors          ~2.5 GB  FLUX.2 Klein 4B, NVFP4 (Blackwell)
-text_encoders/qwen_3_4b.safetensors                        ~8 GB    Qwen3-4B encoder (shared w/ Z-Image; CLIPLoader type "flux2")
-vae/flux2-vae.safetensors                                  ~0.3 GB  FLUX.2 VAE (shared w/ flux2-dev)
-# Base + license: black-forest-labs FLUX.2 [klein] 4B (Apache-2.0). cfg ~1.0 @ 4 steps. nvfp4 = community Blackwell build.
+## Image — FLUX 3 Image Klein, the default (place in ComfyUI's model dirs)
+diffusion_models/flux3-image-klein-bf16.safetensors        ~11 GB   FLUX 3 Image Klein, BF16
+text_encoders/qwen3vl_4b_bf16.safetensors                  ~8.9 GB  Qwen3-VL 4B encoder (CLIPLoader type "flux3")
+vae/flux3-klein-vae.safetensors                            ~0.3 GB  FLUX 3 Klein VAE
+# Base + license: black-forest-labs/flux-3-image-klein, FLUX Kommunity License v1.0. See plugins/forge/forge/licences.json.
 
 ## Image — Z-Image Turbo (from Comfy-Org/z_image_turbo, split_files/)
 diffusion_models/z_image_turbo_nvfp4.safetensors           ~4.2 GB  Z-Image Turbo, NVFP4 (Blackwell-native, default)
 diffusion_models/z_image_turbo_bf16.safetensors            ~12 GB   Z-Image Turbo, BF16 (non-Blackwell)
-text_encoders/qwen_3_4b.safetensors                        ~8 GB    Qwen3-4B encoder (shared)
+text_encoders/qwen_3_4b.safetensors                        ~8 GB    Qwen3-4B encoder
 vae/ae.safetensors                                         ~0.3 GB  Z-Image VAE
 # Base + license: Tongyi-MAI/Z-Image (Apache-2.0). --quant nvfp4/bf16/fp8/gguf; fp8/gguf are community (GGUF needs ComfyUI-GGUF).
 
-# Image — Qwen-Image 20B: graph coded (qwen_image_graph.py) but NOT shipped in v0.2.0 —
-# the current Comfy-Org weights hit a conditioning-dim mismatch on this ComfyUI; pairing under
-# investigation (re-enable with a qwen-image profile once a matching model+encoder is confirmed).
-# diffusion_models/qwen_image_fp8_e4m3fn.safetensors  + text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors  + vae/qwen_image_vae.safetensors  (Qwen/Qwen-Image, Apache-2.0)
+## Image — Qwen-Image 20B
+diffusion_models/qwen_image_nvfp4.safetensors              ~20 GB   Qwen-Image 20B, NVFP4 (Blackwell)
+text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors        ~9 GB    Qwen2.5-VL-7B encoder (shared w/ HunyuanVideo 1.5)
+vae/qwen_image_vae.safetensors                             ~0.25 GB Qwen-Image VAE (shared w/ Krea 2)
+# Base + license: Qwen/Qwen-Image (Apache-2.0).
+
+## Image — Krea 2 Turbo
+diffusion_models/krea2_turbo_nvfp4.safetensors             ~7.7 GB  Krea 2 Turbo, NVFP4 (Blackwell)
+text_encoders/qwen3vl_4b_fp8_scaled.safetensors            ~5.2 GB  Qwen3-VL 4B encoder, fp8
+vae/qwen_image_vae.safetensors                             ~0.25 GB Qwen-Image VAE (shared w/ Qwen-Image)
+# License: not recorded. Read the upstream model card.
 
 ## Music — ACE-Step 1.5 (from Comfy-Org/ace_step_1.5_ComfyUI_files)
 checkpoints/ace_step_1.5_turbo_aio.safetensors             ~10 GB   ACE-Step 1.5 turbo, all-in-one (model+clip+vae)
 # Base + license: ACE-Step/Ace-Step1.5 (Apache-2.0 code, MIT weights). Loads via CheckpointLoaderSimple.
+
+## Music — MiniMax Music 3
+diffusion_models/minimax_music3_dit_int8_convrot.safetensors               ~2.5 GB  DiT, int8 (default)
+diffusion_models/minimax_music3_dit_fp32.safetensors                       ~9.8 GB  DiT, fp32 (--quant fp16-dit or reference)
+text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors  ~9.2 GB  text encoder, int8 (default)
+text_encoders/minimax_music3_text_encoder_bf16.safetensors                 ~18 GB   text encoder, BF16 (--quant reference)
+vae/minimax_music3_dav.safetensors                                         ~0.2 GB  audio VAE
+# Base + license: MiniMaxAI/MiniMax-Music3, MiniMax-Music3 Community License.
+
+## Sound effects — Stable Audio 3 small SFX
+checkpoints/stable_audio_3_small_sfx.safetensors           ~2.3 GB  Stable Audio 3 small SFX
+text_encoders/t5gemma_b_b_ul2.safetensors                  ~1.2 GB  T5Gemma encoder
+# Base + license: stabilityai/stable-audio-3-small-sfx, Stability AI Community License.
+
+## Speech — Ming 3.0 TTS 0.5B (needs the node pack Saganaki22/ComfyUI-Ming-3-tts)
+ming3_tts/Ming-3.0-tts-0.5b/                               ~3 GB    the files of inclusionAI/Ming-3.0-tts-0.5B
+# License: MIT for the weights, the code and the node pack.
 
 ## Video — WAN 2.2 14B I2V / first-last-frame (from Comfy-Org/Wan_2.2_ComfyUI_Repackaged)
 diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors  ~14 GB  high-noise expert (fp8, default)
@@ -55,3 +72,20 @@ vae/hunyuanvideo15_vae_fp16.safetensors                    ~0.5 GB  HunyuanVideo
 tencent/Hunyuan3D-2.1  ->  hunyuan3d-dit-v2-1/model.fp16.ckpt   ~7 GB   shape DiT
 # Downloaded by from_pretrained("tencent/Hunyuan3D-2.1") on first run, cached at
 # FORGE_HY3D_CACHE (default /root/.cache/hy3dgen) inside the ComfyUI container.
+
+## Image-to-3D — TRELLIS.2
+diffusion_models/trellis_2_int8_convrot.safetensors        ~5.3 GB  TRELLIS.2 4B, int8 (default)
+diffusion_models/trellis_2_bf16.safetensors                ~10 GB   TRELLIS.2 4B, BF16 (--quant reference)
+vae/trellis_2_shape_vae_bf16.safetensors                   ~1.1 GB  shape VAE (shared w/ Pixal3D)
+vae/trellis_2_texture_vae_bf16.safetensors                 ~1 GB    texture VAE (shared w/ Pixal3D)
+clip_vision/dino_v3_vit_l.safetensors                      ~1.2 GB  DINOv3 ViT-L image encoder
+background_removal/birefnet.safetensors                    ~0.4 GB  BiRefNet (shared w/ Pixal3D)
+# Base + license: microsoft/TRELLIS.2-4B (MIT). The image encoder has the DINOv3 License.
+
+## Image-to-3D — Pixal3D
+diffusion_models/pixal3d_int8_convrot.safetensors          ~5.6 GB  Pixal3D, int8 (default)
+diffusion_models/pixal3d_bf16.safetensors                  ~11 GB   Pixal3D, BF16 (--quant reference)
+clip_vision/dino_v3_L_naf_fp32.safetensors                 ~1.2 GB  DINOv3 image encoder
+geometry_estimation/moge_2_vitl_normal_fp16.safetensors    ~0.7 GB  MoGe 2 geometry estimator
+# The two VAEs and BiRefNet are shared with TRELLIS.2.
+# Base + license: TencentARC/Pixal3D (MIT). The image encoder has the DINOv3 License.

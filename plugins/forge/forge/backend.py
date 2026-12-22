@@ -66,7 +66,7 @@ class Capabilities:
 
 @dataclass(frozen=True)
 class ImageJobRequest:
-    """A text-to-image request; None for a size, step or guidance value means the model default."""
+    """A text-to-image request; None for a size or step value means the model default."""
 
     model: str
     quant: str | None
@@ -75,8 +75,6 @@ class ImageJobRequest:
     width: int | None = None
     height: int | None = None
     steps: int | None = None
-    guidance: float | None = None
-    lora: str | None = None
     reference_images: tuple[Path, ...] = ()
 
 

@@ -4,9 +4,9 @@ This covers only what's specific to the generation stack. For base DGX Spark set
 (OS, drivers, Docker, CUDA), follow NVIDIA's official
 [DGX Spark Playbooks](https://github.com/NVIDIA/dgx-spark-playbooks).
 
-## 1. ComfyUI + FLUX.2
+## 1. ComfyUI
 
-Run ComfyUI with the FLUX.2 nodes in a container (e.g. a SparkyUI image), with the
+Run ComfyUI with the FLUX 3 nodes in a container (e.g. a SparkyUI image), with the
 host `input/` and `output/` dirs bind-mounted. Download the weights listed in
 [`models.manifest`](models.manifest) into ComfyUI's `diffusion_models/`,
 `text_encoders/`, and `vae/` dirs.
@@ -32,7 +32,7 @@ generation, into `/root/.cache/hy3dgen`. The defaults for `FORGE_HUNYUAN_REPO` a
 > writable layer — they survive `restart` but a `docker rm`/recreate wipes them. To
 > make image-to-3D survive container recreation, bind-mount a host dir for the repo +
 > weight cache (and re-point the two config vars), or bake the steps above into the
-> image. `gen_model.py` vendors its own copy of the inference script, so only the repo
+> image. `gen_mesh.py` vendors its own copy of the inference script, so only the repo
 > and weights need to persist.
 
 ## 3. forge config (optional)

@@ -1,21 +1,24 @@
-# FLUX.2 ComfyUI graph
+# FLUX 3 Image Klein ComfyUI graph
 
-`flux2_graph.py` builds the official `image_flux2` template as a ComfyUI API graph:
+`flux3klein_graph.py` builds the official `image_flux3_klein_distilled` templates as a ComfyUI API graph, without the prompt upsampler:
 
 ```
-UNETLoader ───────────────────────────────────────────────┐
-CLIPLoader ─ CLIPTextEncode ─ FluxGuidance ─ BasicGuider ──┤
-VAELoader ───────────────────────────────────────────────  SamplerCustomAdvanced ─ VAEDecode ─ SaveImage
-Flux2Scheduler(steps,w,h) ─── sigmas ──────────────────────┤
-KSamplerSelect(euler) ─────── sampler ─────────────────────┤
-RandomNoise(seed) ─────────── noise ───────────────────────┤
-EmptyFlux2LatentImage(w,h) ── latent ──────────────────────┘
+UNETLoader ─────────────────────────────── model ────┐
+CLIPLoader(flux3) ─ CLIPTextEncode(prompt) ─ positive ┤
+                 └─ CLIPTextEncode("") ───── negative ┤  KSampler ─ VAEDecode ─ SaveImage
+EmptyFlux2LatentImage(w,h) ──────────────── latent ───┘
+VAELoader ───────────────────────────────── vae for VAEDecode
 ```
+
+With a reference image the graph edits it:
+
+- `LoadImage` feeds `ReferenceMultiLatent`, which scales the image to 1.0 megapixel (aspect kept), encodes it and appends it to the positive and negative conditioning. `KSampler` takes both from this node.
+- The negative is `ConditioningZeroOut` of the positive.
+- The output size comes from `width` and `height`, not from the reference. The text encoder never sees the reference.
+- The graph takes one reference image.
 
 Notes:
-- FLUX.2-dev is guidance-distilled — there is **no negative-prompt channel**.
-  Phrase exclusions as positive constraints in the prompt.
-- Model / text-encoder / VAE filenames come from the model profile (`models/<name>.json`)
-  and must exist in ComfyUI's `diffusion_models/`, `text_encoders/`, and `vae/` dirs.
-- An optional LoRA inserts a `LoraLoaderModelOnly` ahead of the guider; speed LoRAs
-  typically want fewer steps and lower guidance.
+
+- The model is distilled and the graph has no guidance node. The profile sets steps, cfg, sampler and scheduler.
+- There is no negative prompt. Phrase exclusions as positive words.
+- The weight file names come from the model profile (`models/flux3-klein.json`) and must exist in ComfyUI's `diffusion_models/`, `text_encoders/` and `vae/` dirs.

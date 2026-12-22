@@ -59,11 +59,11 @@ class LicenceFileTest(unittest.TestCase):
             self.assertFalse(licence.outputs_commercial_use, model_name)
             self.assertFalse(licence.verified, model_name)
 
-    def test_flux2_dev_is_non_commercial_and_verified(self):
-        licence = licence_for_model("flux2-dev")
+    def test_flux3_klein_is_non_commercial_and_verified(self):
+        licence = licence_for_model("flux3-klein")
         self.assertFalse(licence.weights_commercial_use)
         self.assertTrue(licence.verified)
-        self.assertIn("Non-Commercial", licence.weights_licence)
+        self.assertIn("Kommunity", licence.weights_licence)
 
     def test_a_model_without_a_record_is_refused(self):
         with self.assertRaises(ForgeError) as raised:
